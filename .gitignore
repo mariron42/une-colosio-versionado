@@ -1,0 +1,12 @@
+datos*/
+estado*/
+.venv/
+.ruff_cache/
+__pycache__/
+.env*
+*.csv
+*.parquet
+*.duckdb*
+*.geojson
+*.json
+.cache/

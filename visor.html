@@ -1,0 +1,44 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosio–Solidaridad · Hermosillo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#1d3435;font:16px system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:40px 5vw}header{border-bottom:2px solid #263e40;padding-bottom:18px}h1{font:clamp(32px,5vw,58px) Georgia,serif;letter-spacing:-.045em;margin:.2em 0}h2{font:26px Georgia,serif}small,footer{color:#405656}section{margin:24px 0}.layout{display:grid;grid-template-columns:2.2fr 1fr;gap:25px}#map{display:block;width:100%;background:#e9e7dc;border:1px solid #c8cabe}label{display:inline-flex;align-items:center;margin:6px 12px 4px 0;gap:4px}input{accent-color:#345d53}path{fill:none;stroke-linecap:round;stroke-linejoin:round}.road{stroke:#fff;stroke-width:3}.one{stroke:#235993;stroke-width:5}.two{stroke:#00816e;stroke-width:3}.added{stroke:#a43a07;stroke-width:6}.removed{stroke:#8d3973;stroke-width:5;stroke-dasharray:6 5}article{border-top:1px solid #b9c1b6;padding:10px 0}strong{display:block}p{line-height:1.5}a{color:#095d55}table{border-collapse:collapse;font-size:14px;width:100%;background:white}td,th{border-bottom:1px solid #ddd;text-align:left;padding:8px}#log{overflow:auto;max-height:310px}code{font-size:12px;overflow-wrap:anywhere}footer{margin:20px 0}@media(max-width:720px){.layout{grid-template-columns:1fr}main{padding:20px}}
+</style><main><header><small>UNE · Ingeniería de Datos · Hermosillo</small><h1>Colosio–Solidaridad</h1><div id="subtitle"></div><a href="presentacion.html">Ver presentación</a></header><div class="layout"><section><h2>Comparación del tramo observado</h2><label>Referencia <select id="antes"></select></label><label>Comparar con <select id="despues"></select></label><svg id="map" viewBox="0 0 760 470" role="img" aria-label="Calles del corredor y trazos GPS por periodo"></svg><div id="layers"></div><footer>Calles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, referencia del 15 de diciembre de 2024 para el caso real. Norte arriba.</footer></section><section><h2>Evidencia</h2><div id="evidence"></div><div id="metrics"></div><a href="versiones.geojson" download>Descargar versiones y diferencias · GeoJSON</a></section></div><h2>Registro de corridas</h2><div id="log"></div></main>
+<script>
+const node=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
+const svg=document.querySelector('#map'), ns='http://www.w3.org/2000/svg';
+function lines(g){return g.type==='LineString'?[g.coordinates]:g.coordinates}
+async function render(){
+ const response=await fetch('mapa.json');if(!response.ok)throw Error('No se pudo cargar el resultado');const d=await response.json();
+ const vs=d.versiones,ds=d.comparaciones;document.querySelector('#subtitle').textContent=vs.length?vs[0].nombre+' · '+vs.length+' versiones candidatas':'Sin trayectorias con soporte';
+ if(!vs.length)return;
+ const fecha=v=>v.lote.slice(0,4)+'-'+v.lote.slice(4,6)+'-'+v.lote.slice(6,8);
+ const fase=v=>v.ruta!=='24'?'simulado':v.lote<'20250102'?'antes de la obra':v.lote<'20260126'?'durante la obra':'tras la apertura';
+ const anterior=document.querySelector('#antes'), posterior=document.querySelector('#despues');
+ function options(select,versions){select.replaceChildren();for(const v of versions){const o=node('option',fecha(v)+' · '+fase(v));o.value=v.id;select.append(o)}}
+ options(anterior,vs.length>1?vs.slice(0,-1):vs);
+ function updateChoices(){const prev=vs.findIndex(v=>v.id===anterior.value);const last=posterior.value;options(posterior,vs.slice(prev+1));posterior.value=[...posterior.options].some(o=>o.value===last)?last:vs.at(-1).id;plot()}
+ function plot(){
+ const selected=[vs.find(v=>v.id===anterior.value),vs.find(v=>v.id===posterior.value)].filter(Boolean);
+ const pair=ds.find(x=>x.origen===selected[0].id && x.destino===selected.at(-1).id);
+ for(const id of ['map','layers','evidence','metrics'])document.getElementById(id).replaceChildren();
+ const coords=selected.flatMap(v=>lines(v.geometria).flat()),xs=coords.map(p=>p[0]),ys=coords.map(p=>p[1]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
+ const scale=Math.min(680/Math.max(.00001,(Math.max(...xs)-Math.min(...xs))*.874),400/Math.max(.00001,Math.max(...ys)-Math.min(...ys)));
+ function draw(label,cls,geoms){const group=document.createElementNS(ns,'g');svg.append(group);
+ for(const g of geoms){for(const line of lines(g)){const path=document.createElementNS(ns,'path');path.setAttribute('class',cls);path.setAttribute('d',line.map(([x,y],i)=>(i?'L':'M')+(380+(x-cx)*scale*.874).toFixed(1)+' '+(235-(y-cy)*scale).toFixed(1)).join(' '));group.append(path)}}
+ const l=node('label',''),box=node('input','');box.type='checkbox';box.checked=true;box.onchange=()=>group.style.display=box.checked?'':'none';l.append(box,document.createTextNode(label));document.querySelector('#layers').append(l)}
+ draw('Calles','road',d.calles.features.map(f=>f.geometry));
+ for(const [i,v] of selected.entries()){const date=fecha(v);draw(date+(i?' · verde':' · azul'),i?'two':'one',[v.geometria]);
+ const a=node('article','');a.append(node('strong',date+' · '+v.estado),node('p',v.puntos+' posiciones · '+v.unidades+' unidad(es) · '+v.trayectorias+' fragmento(s)'),node('code','ID '+v.id+' · padre '+(v.padre||'inicial')));document.querySelector('#evidence').append(a)}
+ if(pair){for(const [kind,cls] of [['añadido','added'],['retirado','removed']])draw(kind,cls,pair.diferencias.features.filter(f=>f.properties.tipo===kind).map(f=>f.geometry));
+ document.querySelector('#metrics').append(node('p',Math.round(pair.agregados_m)+' m añadidos y '+Math.round(pair.retirados_m)+' m retirados con tolerancia de '+pair.tolerancia_m+' m. Las diferencias pueden reflejar muestreo GPS o cobertura parcial.'))}
+ for(const review of d.revisiones){const section=node('article','');section.append(node('strong',review.decision),node('p',review.nota));document.querySelector('#metrics').append(section)}
+ if(selected[0].ruta==='24'){const cxMarker=380+(-110.9861451-cx)*scale*.874, cyMarker=235-(29.0852174-cy)*scale;
+ const mark=document.createElementNS(ns,'circle');mark.setAttribute('cx',cxMarker);mark.setAttribute('cy',cyMarker);mark.setAttribute('r',5);mark.setAttribute('fill','#202c2b');svg.append(mark);
+ const caption=document.createElementNS(ns,'text');caption.setAttribute('x',cxMarker+9);caption.setAttribute('y',cyMarker-7);caption.setAttribute('paint-order','stroke');caption.setAttribute('stroke','white');caption.setAttribute('stroke-width','3');caption.textContent='Paso a desnivel';svg.append(caption)}
+ }
+ anterior.onchange=updateChoices; posterior.onchange=plot; updateChoices();
+ const table=node('table',''),head=node('tr','');for(const x of ['Inicio UTC','Lote','Paso','Leídas','Escritas','Rechazadas','Estado'])head.append(node('th',x));table.append(head);
+ for(const r of d.pasos){const tr=node('tr','');for(const k of ['inicio','lote','paso','leidas','escritas','rechazadas','estado'])tr.append(node('td',r[k]));table.append(tr)}document.querySelector('#log').append(table)}
+render().catch(e=>document.querySelector('#subtitle').textContent=e.message)
+</script></html>
+

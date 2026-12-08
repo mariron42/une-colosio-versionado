@@ -1,0 +1,13 @@
+**
+!pipeline.py
+!geometria.py
+!demo.py
+!ejemplo.py
+!test*.py
+!sql/
+!sql/*.sql
+!calidad.sql
+!visor.html
+!presentacion.html
+!pyproject.toml
+!uv.lock

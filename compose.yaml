@@ -1,0 +1,9 @@
+services:
+  rutas:
+    build: .
+    ports:
+      - "127.0.0.1:${UNE_PUERTO:-8766}:8765"
+    volumes:
+      - simulado:/app/estado
+volumes:
+  simulado:

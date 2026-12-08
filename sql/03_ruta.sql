@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS silver.ruta(ruta VARCHAR PRIMARY KEY,nombre VARCHAR,ciudad VARCHAR);
+
+-- carga
+INSERT INTO silver.ruta VALUES (?,?,?) ON CONFLICT DO NOTHING;

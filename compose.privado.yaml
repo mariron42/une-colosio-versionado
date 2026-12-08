@@ -1,0 +1,14 @@
+services:
+  rutas:
+    environment:
+      UNE_DATOS: /muestra
+    volumes:
+      - real:/app/estado
+      - type: bind
+        source: ${UNE_DIRECTORIO:-./datos-locales}
+        target: /muestra
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  real:
