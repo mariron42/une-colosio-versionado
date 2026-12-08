@@ -46,7 +46,12 @@ section.con-simple .abrir{margin-top:.4cqw}
 .leer b{font:600 1.9cqw var(--rotulo);display:block}
 .leer span{font-size:1.55cqw;color:var(--suave)}
 .cuerpo.oficiales{grid-template-columns:1fr 1fr .9fr}
+.cuerpo.oficiales p{font-size:1.5cqw;margin:0 0 .8cqw}
+.cuerpo.oficiales p.fuente{font-size:1.15cqw}
 .oficial[hidden]{display:none}
+.fuente{font-size:1.25cqw;color:var(--suave)}
+.fuente a{color:#0d5a8a}
+.fuentes li{font-size:1.45cqw}
 .oficial img{width:100%;height:100%;object-fit:contain;min-height:0;background:#fff;border:1px solid var(--linea)}
 .abrir{display:inline-block;margin-top:1cqw;font:600 1.5cqw var(--rotulo);padding:.6cqw 1.1cqw;background:var(--tinta);color:#fff;text-decoration:none;border-radius:.3cqw}
 .leyenda{display:flex;flex-wrap:wrap;gap:.4cqw 1.6cqw;font-size:1.3cqw;color:var(--tinta);margin-top:.6cqw}
@@ -141,13 +146,14 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
 
 <section id="oficial" data-bloque="0" data-real>
   <p class="bloque">Evidencia independiente</p>
-  <h2>Los avisos oficiales del cierre describen el mismo rodeo que vemos en enero de 2025</h2>
+  <h2>El IMTES anunció para la Línea 4 Centro el mismo rodeo que vemos en enero de 2025</h2>
   <div class="cuerpo oficiales">
     <figure class="oficial"><img src="cierre-vial.png" alt="Aviso «Cierre vial Colosio y Solidaridad»: la ruta alterna sur baja por Blvd. Paseo de las Quintas, sigue al oriente por Blvd. Colosio y continúa al sur por Solidaridad; la ruta alterna norte usa C. José Obregón y Blvd. Juan Navarrete." onerror="this.closest('figure').hidden=true"><figcaption>Aviso de cierre vial. <b>Ruta alterna sur</b> (azul oscuro): mismo sentido que nuestros datos.</figcaption></figure>
     <figure class="oficial"><img src="desviacion-oficial.png" alt="Mapa oficial «Desviación de rutas de sur a norte, desviación 2»: Línea 4 Periférico y Línea 18 Lado A rodean el cruce por C. José Obregón y Blvd. Juan Navarrete." onerror="this.closest('figure').hidden=true"><figcaption>IMTES, Gobierno de Sonora. Desvío <b>de sur a norte</b>, Línea 4 Periférico y 18.</figcaption></figure>
     <div>
-      <p>En nuestro mapa de enero de 2025, lo naranja baja por una calle al poniente de Solidaridad, entra por Colosio y sigue al sur: la misma forma que la <b>ruta alterna sur</b> del aviso.</p>
-      <p>Es una fuente que no son nuestros GPS. Aun así, la coincidencia es visual y en dos pasadas de un día; los avisos no dicen qué hizo cada camión.</p>
+      <p>Desde el 2 de enero de 2025, la <b>Línea 4 Centro de norte a sur</b> iría por Solidaridad, <b>Paseo de las Quintas</b>, <b>Colosio</b> y de vuelta a Solidaridad, según el coordinador del IMTES.<sup>1</sup></p>
+      <p>Es la forma del tramo naranja de enero de 2025 en nuestro mapa: baja por una calle al poniente y entra por Colosio. El mapa de la izquierda es el sentido contrario (sur a norte).</p>
+      <p class="fuente">La coincidencia es visual y en dos pasadas de un día. <sup>1</sup> <a href="https://www.nmas.com.mx/sonora/modificaran-5-rutas-de-transporte-publico-en-hermosillo-por-obras-de-contruccion-de-paso-a-desnivel/" target="_blank" rel="noopener">N+ Sonora, 30 dic 2024</a>. Desvío por Paseo de las Quintas también en <a href="https://www.elimparcial.com/son/hermosillo/2025/01/02/inicia-hoy-construccion-del-paso-a-desnivel-en-colosio-y-solidaridad/" target="_blank" rel="noopener">El Imparcial, 2 ene 2025</a>.</p>
     </div>
   </div>
 </section>
@@ -256,6 +262,20 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
     <div><p>Comando completo:</p><p><code>docker compose exec rutas .venv/bin/python demo.py nuevo</code></p>
       <a class="abrir" href="demo/?panel=bitacora&volver=demo">Abrir la bitácora de la demo</a></div>
   </div>
+</section>
+
+<section id="fuentes" data-bloque="3" data-real>
+  <p class="bloque">Fuentes</p>
+  <h2>Fuentes del contexto de la obra</h2>
+  <div class="cuerpo una"><ul class="fuentes">
+    <li>Desvíos de transporte público por la obra (IMTES, Carlos Sosa Castañeda): <a href="https://www.nmas.com.mx/sonora/modificaran-5-rutas-de-transporte-publico-en-hermosillo-por-obras-de-contruccion-de-paso-a-desnivel/" target="_blank" rel="noopener">N+ Sonora, 30 dic 2024</a>.</li>
+    <li>Cierre del crucero el 2 ene 2025 a las 08:00 y desvíos viales: <a href="https://www.elimparcial.com/son/hermosillo/2025/01/02/inicia-hoy-construccion-del-paso-a-desnivel-en-colosio-y-solidaridad/" target="_blank" rel="noopener">El Imparcial, 2 ene 2025</a>.</li>
+    <li>Operativo de Tránsito municipal por el cierre: <a href="https://www.elimparcial.com/son/hermosillo/2025/01/01/transito-tendra-operativo-para-dar-fluidez-por-obra-en-colosio-y-solidaridad" target="_blank" rel="noopener">El Imparcial, 2 ene 2025</a>.</li>
+    <li>Normalización de vialidades tras la inauguración del 25 ene 2026: <a href="https://www.elimparcial.com/son/hermosillo/2026/01/23/normalizaran-transito-en-vialidades-cercanas-al-paso-a-desnivel-colosiosolidaridad/" target="_blank" rel="noopener">El Imparcial, 23 ene 2026</a>.</li>
+    <li>Anuncio municipal de la obra: <a href="https://www.hermosillo.gob.mx/noticias2018/imprimir.aspx?a=17097&template=print-article.htm" target="_blank" rel="noopener">Ayuntamiento de Hermosillo</a>.</li>
+    <li>Mapa «Desviación de rutas de sur a norte»: Instituto de Movilidad y Transporte para el Estado de Sonora (IMTES), Gobierno de Sonora.</li>
+    <li>Calles: © colaboradores de OpenStreetMap (ODbL), estado del 15 dic 2024. GPS: Necodex / UNE, uso académico privado.</li>
+  </ul></div>
 </section>
 
 <section id="preguntas" data-bloque="3">
