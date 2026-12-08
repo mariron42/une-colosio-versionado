@@ -37,6 +37,8 @@ Cada versión candidata une posiciones consecutivas y conserva vínculos al lote
 
 ## Flujo reproducible
 
+Para la exposición, comparar el 15 de diciembre de 2024 con el 15 de enero de 2025 para ver el inicio de la obra. Después, elegir el 15 de enero y el 15 de febrero de 2026 para observar el periodo que incluye la reapertura. La tabla de evidencia indica cuántas posiciones respaldan cada trazo. La demo de terminal reproduce dos cargas y la repetición del segundo lote en una base temporal independiente del visor.
+
 | Etapa | Grano y producto |
 |---|---|
 | Bronze | Una fila original por lote y ordinal. Checkpoint con huella de contenido y configuración. |
