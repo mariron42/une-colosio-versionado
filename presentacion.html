@@ -52,6 +52,17 @@ section.con-simple .abrir{margin-top:.4cqw}
 .fuente{font-size:1.25cqw;color:var(--suave)}
 .fuente a{color:#0d5a8a}
 .fuentes li{font-size:1.45cqw}
+.bd{width:100%;height:100%;min-height:0;background:none!important}
+.bd-capa{font:700 13px var(--rotulo);letter-spacing:.12em;fill:var(--suave)}
+.bd-tabla rect{fill:#fff;stroke:#b9b3a4}
+.bd-cab{stroke:none!important}
+.bd-bronze .bd-cab{fill:#e9d8c4}.bd-silver .bd-cab{fill:#dde3e6}.bd-gold .bd-cab{fill:#efe0a8}.bd-ops .bd-cab{fill:#e2ded4}
+.bd-nombre{font:600 16px var(--rotulo);fill:var(--suave)}.bd-nombre tspan{fill:var(--tinta)}
+.bd-n{font:600 13px var(--rotulo);fill:var(--suave)}
+.bd-col{font:14px var(--texto);fill:var(--tinta)}.bd-col.pk{font-weight:700}
+.bd-marca{font:600 10.5px var(--rotulo);fill:#8f3a0c;letter-spacing:.04em}
+.bd-grano{font:italic 12px var(--texto);fill:var(--suave)}
+.bd-rel{fill:none;stroke:#7d8a90;stroke-width:1.6}
 .oficial img{width:100%;height:100%;object-fit:contain;min-height:0;background:#fff;border:1px solid var(--linea)}
 .abrir{display:inline-block;margin-top:1cqw;font:600 1.5cqw var(--rotulo);padding:.6cqw 1.1cqw;background:var(--tinta);color:#fff;text-decoration:none;border-radius:.3cqw}
 .leyenda{display:flex;flex-wrap:wrap;gap:.4cqw 1.6cqw;font-size:1.3cqw;color:var(--tinta);margin-top:.6cqw}
@@ -205,6 +216,157 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   <p class="bloque">RFC · grano</p>
   <h2>Cada tabla declara qué representa una fila</h2>
   <div class="cuerpo una"><table data-tabla="grano"></table></div>
+</section>
+
+<section id="base" data-bloque="1">
+  <p class="bloque">RFC · base de datos</p>
+  <h2>Once tablas; cada capa apunta a la anterior</h2>
+  <div class="cuerpo una">
+    <figure><svg class="bd" viewBox="0 0 1580 645" role="img" aria-label="Diagrama de la base: tablas de bronze, silver, gold y ops con sus claves y relaciones">
+<text class="bd-capa" x="20" y="14">BRONZE</text>
+<text class="bd-capa" x="420" y="14">SILVER</text>
+<text class="bd-capa" x="840" y="14">GOLD</text>
+<text class="bd-capa" x="1260" y="14">OPS</text>
+<path class="bd-rel" d="M320 275.5H334V85.5H320"/>
+<path class="bd-rel" d="M420 287.5C370.0 287.5 370.0 275.5 320 275.5"/>
+<path class="bd-rel" d="M420 403.5C370.0 403.5 370.0 275.5 320 275.5"/>
+<path class="bd-rel" d="M420 548.5C370.0 548.5 370.0 85.5 320 85.5"/>
+<path class="bd-rel" d="M720 195.5H734V65.5H720"/>
+<path class="bd-rel" d="M840 111.5C780.0 111.5 780.0 65.5 720 65.5"/>
+<path class="bd-rel" d="M840 313.5C780.0 313.5 780.0 525.5 720 525.5"/>
+<path class="bd-rel" d="M1140 88.5H1154V65.5H1140"/>
+<path class="bd-rel" d="M1140 290.5H1165V65.5H1140"/>
+<path class="bd-rel" d="M1140 397.5H1176V65.5H1140"/>
+<path class="bd-rel" d="M1140 420.5H1187V65.5H1140"/>
+<path class="bd-rel" d="M1140 565.5H1198V65.5H1140"/>
+<path class="bd-rel" d="M1260 108.5H1236V4H338V85.5H320"/>
+<g class="bd-tabla bd-bronze"><rect x="20" y="40" width="300" height="126" rx="4"/>
+<rect class="bd-cab" x="20" y="40" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="30" y="62">bronze.<tspan>lote</tspan></text>
+<text class="bd-n" x="310" y="62" text-anchor="end" data-conteo="bronze.lote"></text>
+<text class="bd-col pk" x="30" y="90">nombre</text>
+<text class="bd-marca" x="310" y="90" text-anchor="end">PK</text>
+<text class="bd-col" x="30" y="113">huella</text>
+<text class="bd-col" x="30" y="136">contexto</text>
+<text class="bd-col" x="30" y="159">publicado</text>
+<text class="bd-grano" x="20" y="181">1 por lote</text></g>
+<g class="bd-tabla bd-bronze"><rect x="20" y="230" width="300" height="103" rx="4"/>
+<rect class="bd-cab" x="20" y="230" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="30" y="252">bronze.<tspan>crudo</tspan></text>
+<text class="bd-n" x="310" y="252" text-anchor="end" data-conteo="bronze.crudo"></text>
+<text class="bd-col pk" x="30" y="280">lote</text>
+<text class="bd-marca" x="310" y="280" text-anchor="end">PK FK</text>
+<text class="bd-col pk" x="30" y="303">fila</text>
+<text class="bd-marca" x="310" y="303" text-anchor="end">PK</text>
+<text class="bd-col" x="30" y="326">contenido JSON</text>
+<text class="bd-grano" x="20" y="348">1 por fila del CSV</text></g>
+<g class="bd-tabla bd-silver"><rect x="420" y="20" width="300" height="103" rx="4"/>
+<rect class="bd-cab" x="420" y="20" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="430" y="42">silver.<tspan>ruta</tspan></text>
+<text class="bd-n" x="710" y="42" text-anchor="end" data-conteo="silver.ruta"></text>
+<text class="bd-col pk" x="430" y="70">ruta</text>
+<text class="bd-marca" x="710" y="70" text-anchor="end">PK</text>
+<text class="bd-col" x="430" y="93">nombre</text>
+<text class="bd-col" x="430" y="116">ciudad</text>
+<text class="bd-grano" x="420" y="138">1 por ruta</text></g>
+<g class="bd-tabla bd-silver"><rect x="420" y="150" width="300" height="172" rx="4"/>
+<rect class="bd-cab" x="420" y="150" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="430" y="172">silver.<tspan>posicion</tspan></text>
+<text class="bd-n" x="710" y="172" text-anchor="end" data-conteo="silver.posicion"></text>
+<text class="bd-col pk" x="430" y="200">ruta</text>
+<text class="bd-marca" x="710" y="200" text-anchor="end">PK FK</text>
+<text class="bd-col pk" x="430" y="223">unidad</text>
+<text class="bd-marca" x="710" y="223" text-anchor="end">PK</text>
+<text class="bd-col pk" x="430" y="246">instante</text>
+<text class="bd-marca" x="710" y="246" text-anchor="end">PK</text>
+<text class="bd-col" x="430" y="269">lon, lat</text>
+<text class="bd-col" x="430" y="292">lote</text>
+<text class="bd-marca" x="710" y="292" text-anchor="end">FK</text>
+<text class="bd-col" x="430" y="315">fila</text>
+<text class="bd-marca" x="710" y="315" text-anchor="end">FK</text>
+<text class="bd-grano" x="420" y="337">1 por ruta·unidad·instante</text></g>
+<g class="bd-tabla bd-silver"><rect x="420" y="358" width="300" height="103" rx="4"/>
+<rect class="bd-cab" x="420" y="358" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="430" y="380">silver.<tspan>rechazo</tspan></text>
+<text class="bd-n" x="710" y="380" text-anchor="end" data-conteo="silver.rechazo"></text>
+<text class="bd-col pk" x="430" y="408">lote</text>
+<text class="bd-marca" x="710" y="408" text-anchor="end">PK FK</text>
+<text class="bd-col pk" x="430" y="431">fila</text>
+<text class="bd-marca" x="710" y="431" text-anchor="end">PK</text>
+<text class="bd-col" x="430" y="454">motivo</text>
+<text class="bd-grano" x="420" y="476">1 por fila rechazada</text></g>
+<g class="bd-tabla bd-silver"><rect x="420" y="480" width="300" height="149" rx="4"/>
+<rect class="bd-cab" x="420" y="480" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="430" y="502">silver.<tspan>trayectoria</tspan></text>
+<text class="bd-n" x="710" y="502" text-anchor="end" data-conteo="silver.trayectoria"></text>
+<text class="bd-col pk" x="430" y="530">id</text>
+<text class="bd-marca" x="710" y="530" text-anchor="end">PK</text>
+<text class="bd-col" x="430" y="553">lote</text>
+<text class="bd-marca" x="710" y="553" text-anchor="end">FK</text>
+<text class="bd-col" x="430" y="576">ruta, unidad</text>
+<text class="bd-col" x="430" y="599">inicio, fin, puntos</text>
+<text class="bd-col" x="430" y="622">geometria</text>
+<text class="bd-grano" x="420" y="644">1 por pasada</text></g>
+<g class="bd-tabla bd-gold"><rect x="840" y="20" width="300" height="195" rx="4"/>
+<rect class="bd-cab" x="840" y="20" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="850" y="42">gold.<tspan>version</tspan></text>
+<text class="bd-n" x="1130" y="42" text-anchor="end" data-conteo="gold.version"></text>
+<text class="bd-col pk" x="850" y="70">id</text>
+<text class="bd-marca" x="1130" y="70" text-anchor="end">PK</text>
+<text class="bd-col" x="850" y="93">padre</text>
+<text class="bd-marca" x="1130" y="93" text-anchor="end">FK</text>
+<text class="bd-col" x="850" y="116">ruta</text>
+<text class="bd-marca" x="1130" y="116" text-anchor="end">FK</text>
+<text class="bd-col" x="850" y="139">lote</text>
+<text class="bd-col" x="850" y="162">instante</text>
+<text class="bd-col" x="850" y="185">metodo, metros</text>
+<text class="bd-col" x="850" y="208">geometria</text>
+<text class="bd-grano" x="840" y="230">1 por ruta y lote</text></g>
+<g class="bd-tabla bd-gold"><rect x="840" y="245" width="300" height="80" rx="4"/>
+<rect class="bd-cab" x="840" y="245" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="850" y="267">gold.<tspan>evidencia</tspan></text>
+<text class="bd-n" x="1130" y="267" text-anchor="end" data-conteo="gold.evidencia"></text>
+<text class="bd-col pk" x="850" y="295">version</text>
+<text class="bd-marca" x="1130" y="295" text-anchor="end">PK FK</text>
+<text class="bd-col pk" x="850" y="318">trayectoria</text>
+<text class="bd-marca" x="1130" y="318" text-anchor="end">PK FK</text>
+<text class="bd-grano" x="840" y="340">versión × pasada</text></g>
+<g class="bd-tabla bd-gold"><rect x="840" y="352" width="300" height="126" rx="4"/>
+<rect class="bd-cab" x="840" y="352" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="850" y="374">gold.<tspan>comparacion</tspan></text>
+<text class="bd-n" x="1130" y="374" text-anchor="end" data-conteo="gold.comparacion"></text>
+<text class="bd-col pk" x="850" y="402">destino</text>
+<text class="bd-marca" x="1130" y="402" text-anchor="end">PK FK</text>
+<text class="bd-col" x="850" y="425">origen</text>
+<text class="bd-marca" x="1130" y="425" text-anchor="end">FK</text>
+<text class="bd-col" x="850" y="448">tolerancia_m</text>
+<text class="bd-col" x="850" y="471">agregados_m, retirados_m</text>
+<text class="bd-grano" x="840" y="493">1 por versión hija</text></g>
+<g class="bd-tabla bd-gold"><rect x="840" y="520" width="300" height="103" rx="4"/>
+<rect class="bd-cab" x="840" y="520" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="850" y="542">gold.<tspan>revision</tspan></text>
+<text class="bd-n" x="1130" y="542" text-anchor="end" data-conteo="gold.revision"></text>
+<text class="bd-col pk" x="850" y="570">version</text>
+<text class="bd-marca" x="1130" y="570" text-anchor="end">PK FK</text>
+<text class="bd-col pk" x="850" y="593">fecha, revisor</text>
+<text class="bd-marca" x="1130" y="593" text-anchor="end">PK</text>
+<text class="bd-col" x="850" y="616">decision, nota</text>
+<text class="bd-grano" x="840" y="638">1 por revisión</text></g>
+<g class="bd-tabla bd-ops"><rect x="1260" y="40" width="300" height="195" rx="4"/>
+<rect class="bd-cab" x="1260" y="40" width="300" height="34" rx="4"/>
+<text class="bd-nombre" x="1270" y="62">ops.<tspan>bitacora</tspan></text>
+<text class="bd-n" x="1550" y="62" text-anchor="end" data-conteo="ops.bitacora"></text>
+<text class="bd-col" x="1270" y="90">corrida</text>
+<text class="bd-col" x="1270" y="113">lote</text>
+<text class="bd-marca" x="1550" y="113" text-anchor="end">FK</text>
+<text class="bd-col" x="1270" y="136">paso</text>
+<text class="bd-col" x="1270" y="159">inicio, fin</text>
+<text class="bd-col" x="1270" y="182">leidas, escritas</text>
+<text class="bd-col" x="1270" y="205">rechazadas</text>
+<text class="bd-col" x="1270" y="228">estado, detalle</text>
+<text class="bd-grano" x="1260" y="250">1 por paso de corrida</text></g>
+</svg><figcaption>PK = clave primaria; FK = referencia a otra tabla (las líneas). El número de cada tabla es su conteo de filas actual. Las referencias se verifican con las consultas de calidad, no con restricciones FOREIGN KEY.</figcaption></figure>
+  </div>
 </section>
 
 <section id="linaje" data-bloque="1" data-atajo="0">
@@ -438,6 +600,7 @@ if (pc) {
     ['gold.comparacion', `+${metros(c.agregados_m)} / −${metros(c.retirados_m)} · tolerancia ${tol} m`],
   ]);
 }
+$$('[data-conteo]').forEach(e => e.textContent = `${n(e.dataset.conteo)} ${d.conteos[e.dataset.conteo] === 1 ? 'fila' : 'filas'}`);
 const calidad = d.pasos.filter(p => p.paso === 'calidad');
 tabla('[data-tabla="metricas"]', ['Métrica', 'Esperado', 'Obtenido'], [
   ['Lotes publicados', 'uno por fecha', `${n('bronze.lote')} de ${vs.length}`],
