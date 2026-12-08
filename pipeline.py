@@ -252,6 +252,8 @@ def records(db, query, params=()):
 
 
 ASSETS = ("visor.html", "presentacion.html", "mapa.js")
+# Avisos oficiales del cierre, opcionales: se copian si existen.
+IMAGENES = ("desviacion-oficial.png", "cierre-vial.png")
 
 
 def export(db, source, site, vista="principal"):
@@ -349,6 +351,9 @@ def export(db, source, site, vista="principal"):
     for name in ASSETS:
         target = "index.html" if name == "visor.html" else name
         (site / target).write_bytes((ROOT / name).read_bytes())
+    for name in IMAGENES:
+        if (ROOT / name).exists():
+            (site / name).write_bytes((ROOT / name).read_bytes())
 
 
 def run(source, state, only=None, web=None, vista="principal"):

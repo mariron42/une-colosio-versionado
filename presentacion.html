@@ -33,6 +33,21 @@ table{border-collapse:collapse;width:100%}
 td,th{text-align:left;padding:.45cqw .8cqw;border-bottom:1px solid var(--linea);vertical-align:top}
 th{color:var(--suave);font-weight:600;font-size:1.4cqw}
 code{font:1.45cqw ui-monospace,Consolas,monospace;background:#e6e2d7;padding:.1em .35em;border-radius:3px}
+.simple{font:500 1.75cqw/1.3 var(--texto);margin:0;max-width:62ch;color:var(--tinta);border-left:.4cqw solid var(--mas);padding-left:1.2cqw}
+section.con-simple{grid-template-rows:auto auto auto 1fr;gap:.9cqw}
+section.con-simple h2{font-size:2.6cqw}
+section.con-simple .cifra{font-size:3.2cqw}
+section.con-simple .cifras{gap:.9cqw}
+section.con-simple .cifras li:last-child{display:none}
+section.con-simple .abrir{margin-top:.4cqw}
+.leer{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw}
+.leer div{background:#fff;border:1px solid var(--linea);padding:1.2cqw}
+.leer svg{width:100%;height:4cqw;display:block;margin-bottom:.6cqw}
+.leer b{font:600 1.9cqw var(--rotulo);display:block}
+.leer span{font-size:1.55cqw;color:var(--suave)}
+.cuerpo.oficiales{grid-template-columns:1fr 1fr .9fr}
+.oficial[hidden]{display:none}
+.oficial img{width:100%;height:100%;object-fit:contain;min-height:0;background:#fff;border:1px solid var(--linea)}
 .abrir{display:inline-block;margin-top:1cqw;font:600 1.5cqw var(--rotulo);padding:.6cqw 1.1cqw;background:var(--tinta);color:#fff;text-decoration:none;border-radius:.3cqw}
 .leyenda{display:flex;flex-wrap:wrap;gap:.4cqw 1.6cqw;font-size:1.3cqw;color:var(--tinta);margin-top:.6cqw}
 .leyenda i{display:inline-block;width:2.4cqw;height:.45cqw;vertical-align:middle;margin-right:.5cqw}
@@ -99,18 +114,48 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   </div>
 </section>
 
+<section id="leer" data-bloque="0">
+  <p class="bloque">Antes de ver los mapas</p>
+  <h2>Cómo leer cada comparación: dos fechas sobre el mismo mapa</h2>
+  <div class="cuerpo una">
+    <div class="leer">
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="rgba(33,102,172,.16)" stroke-width="30" stroke-linecap="round"/><path d="M10 20H190" stroke="#2166ac" stroke-width="4"/></svg><b>Azul · fecha A</b><span>El recorrido de referencia (la fecha anterior), con una banda de 40 m a cada lado.</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="#1c2326" stroke-width="5"/><circle cx="50" cy="20" r="5" fill="#1c2326"/><circle cx="120" cy="20" r="5" fill="#1c2326"/></svg><b>Negro · fecha B</b><span>El recorrido que comparamos. Cada punto es una posición GPS.</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="#e3631f" stroke-width="16" stroke-linecap="round"/><path d="M10 20H190" stroke="#1c2326" stroke-width="4"/></svg><b>Naranja · solo en B</b><span>Tramos de B que salen de la banda de A: el camión pasó por otro lado.</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="#8a3a9c" stroke-width="6" stroke-dasharray="14 9"/></svg><b>Morado · solo en A</b><span>Tramos de A por donde B ya no pasó (a más de 40 m).</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><circle cx="100" cy="20" r="14" fill="#fff" stroke="#1c2326" stroke-width="4"/><circle cx="100" cy="20" r="5" fill="#1c2326"/></svg><b>Círculo · el cruce</b><span>Colosio y Solidaridad, donde se construyó el paso a desnivel.</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><text x="100" y="30" text-anchor="middle" font-size="26" font-weight="700" fill="#1c2326">2 pasadas</text></svg><b>Una fecha = un día</b><span>Cada fecha son dos viajes hacia el sur del día 15. Es una muestra, no todo el mes.</span></div>
+    </div>
+  </div>
+</section>
+
 <section id="cierre" data-bloque="0" data-atajo="0">
   <p class="bloque">Hallazgo 1 · cierre</p>
   <h2 data-t="cierre"></h2>
+  <p class="simple" data-s="cierre"></p>
   <div class="cuerpo mapa">
     <figure><svg data-mapa="atajo"></svg><div class="leyenda" data-leyenda></div></figure>
     <div><ul class="cifras" data-cifras></ul><a class="abrir" data-abrir>Abrir este par en el mapa</a></div>
   </div>
 </section>
 
+<section id="oficial" data-bloque="0" data-real>
+  <p class="bloque">Evidencia independiente</p>
+  <h2>Los avisos oficiales del cierre describen el mismo rodeo que vemos en enero de 2025</h2>
+  <div class="cuerpo oficiales">
+    <figure class="oficial"><img src="cierre-vial.png" alt="Aviso «Cierre vial Colosio y Solidaridad»: la ruta alterna sur baja por Blvd. Paseo de las Quintas, sigue al oriente por Blvd. Colosio y continúa al sur por Solidaridad; la ruta alterna norte usa C. José Obregón y Blvd. Juan Navarrete." onerror="this.closest('figure').hidden=true"><figcaption>Aviso de cierre vial. <b>Ruta alterna sur</b> (azul oscuro): mismo sentido que nuestros datos.</figcaption></figure>
+    <figure class="oficial"><img src="desviacion-oficial.png" alt="Mapa oficial «Desviación de rutas de sur a norte, desviación 2»: Línea 4 Periférico y Línea 18 Lado A rodean el cruce por C. José Obregón y Blvd. Juan Navarrete." onerror="this.closest('figure').hidden=true"><figcaption>IMTES, Gobierno de Sonora. Desvío <b>de sur a norte</b>, Línea 4 Periférico y 18.</figcaption></figure>
+    <div>
+      <p>En nuestro mapa de enero de 2025, lo naranja baja por una calle al poniente de Solidaridad, entra por Colosio y sigue al sur: la misma forma que la <b>ruta alterna sur</b> del aviso.</p>
+      <p>Es una fuente que no son nuestros GPS. Aun así, la coincidencia es visual y en dos pasadas de un día; los avisos no dicen qué hizo cada camión.</p>
+    </div>
+  </div>
+</section>
+
 <section id="obra" data-bloque="0">
   <p class="bloque">Hallazgo 2 · toda la obra</p>
   <h2 data-t="obra"></h2>
+  <p class="simple" data-s="obra"></p>
   <div class="cuerpo una">
     <figure style="height:22cqw"><svg data-serie></svg><figcaption data-f="obra"></figcaption></figure>
   </div>
@@ -119,6 +164,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
 <section id="reapertura" data-bloque="0" data-atajo="1">
   <p class="bloque">Hallazgo 3 · reapertura</p>
   <h2 data-t="reapertura"></h2>
+  <p class="simple" data-s="reapertura"></p>
   <div class="cuerpo mapa">
     <figure><svg data-mapa="atajo"></svg><div class="leyenda" data-leyenda></div></figure>
     <div><ul class="cifras" data-cifras></ul><a class="abrir" data-abrir>Abrir este par en el mapa</a></div>
@@ -229,7 +275,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
 <script type="module">
 import { el, clave, fecha, mes, mesLargo, fechaISO, fechaLarga, metros, entero, comparacion, dibujarMapa, dibujarCronologia } from './mapa.js';
 const $$ = s => [...document.querySelectorAll(s)];
-const slides = $$('section');
+let slides = $$('section');
 let i = 0;
 function ir(n) {
   i = Math.max(0, Math.min(slides.length - 1, n));
@@ -259,7 +305,12 @@ const d = await r.json();
 const vs = d.versiones, caso = d.caso, tol = d.tolerancia_m, v0 = vs[0];
 const T = (k, t) => $$(`[data-t="${k}"]`).forEach(e => e.textContent = t);
 const F = (k, t) => $$(`[data-f="${k}"]`).forEach(e => e.textContent = t);
-if (caso.sintetico) document.querySelector('#sintetico').hidden = false;
+if (caso.sintetico) {
+  document.querySelector('#sintetico').hidden = false;
+  for (const s of $$('section[data-real]')) s.parentNode.removeChild(s);
+  slides = $$('section'); desdeHash();
+}
+const S = (k, t) => $$(`[data-s="${k}"]`).forEach(e => { e.textContent = t; e.closest('section').classList.add('con-simple'); });
 const pares = d.atajos.map(at => ({ ...at, a: vs.find(v => v.id === at.origen), b: vs.find(v => v.id === at.destino) }));
 const puntos = vs.reduce((s, v) => s + +v.puntos, 0);
 const pasadas = vs.reduce((s, v) => s + +v.trayectorias, 0);
@@ -290,13 +341,15 @@ for (const s of slides.filter(s => s.dataset.atajo != null)) {
   ley.innerHTML = `<span><i style="background:var(--ref)"></i>A · ${fecha(p.a.lote)}</span><span><i style="background:var(--comp)"></i>B · ${fecha(p.b.lote)}</span><span><i style="background:var(--mas);height:.9cqw"></i>solo en B</span><span><i style="background:repeating-linear-gradient(90deg,var(--menos) 0 8px,transparent 8px 13px)"></i>solo en A</span><span><i style="background:var(--ref-banda);height:1cqw"></i>corredor de ${tol} m</span>`;
 }
 const pc = pares[0], pr = pares[1];
-if (pc) { const c = comparacion(d, pc.a, pc.b); T('cierre', `En ${mesLargo(pc.b.lote)}, ${metros(c.agregados_m)} del trazo observado quedan fuera del corredor de ${mesLargo(pc.a.lote)}`); }
+if (pc) { S('cierre', `En palabras simples: en ${mesLargo(pc.b.lote)} las pasadas observadas ya no siguen las mismas calles que en ${mesLargo(pc.a.lote)} en buena parte del tramo. Lo naranja es por donde pasaron ahora.`); const c = comparacion(d, pc.a, pc.b); T('cierre', `En ${mesLargo(pc.b.lote)}, ${metros(c.agregados_m)} del trazo observado quedan fuera del corredor de ${mesLargo(pc.a.lote)}`); }
 if (pr) {
   const c = comparacion(d, pr.a, pr.b), c0 = comparacion(d, v0, pr.b);
   T('reapertura', c0.agregados_m < 100
     ? `En ${mesLargo(pr.b.lote)} el trazo observado se separa del de ${mesLargo(pr.a.lote)} y queda dentro del corredor de ${mesLargo(v0.lote)}`
     : `Entre ${mes(pr.a.lote)} y ${mes(pr.b.lote)} difieren ${metros(c.agregados_m + c.retirados_m)} del trazo`);
 }
+S('obra', `En palabras simples: cada barra compara un mes contra ${mesLargo(v0.lote)}, antes de la obra. Barras altas = recorrido distinto. Durante toda la obra el trazo se mantuvo distinto; al final vuelve a parecerse.`);
+if (pr) S('reapertura', `En palabras simples: después de la ${caso.eventos.at(-1).nombre.toLowerCase()}, el recorrido observado vuelve a parecerse al de antes de la obra. Ojo: ${mesLargo(pr.b.lote)} tiene solo ${pr.b.puntos} posiciones.`);
 // Serie: cada fecha frente a la primera
 const resto = vs.slice(1), serie = resto.map(v => ({ v, c: comparacion(d, v0, v) }));
 const durante = serie.filter(x => x.v.etapa === 1), tras = serie.filter(x => x.v.etapa === 2);
