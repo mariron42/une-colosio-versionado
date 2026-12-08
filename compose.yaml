@@ -4,6 +4,6 @@ services:
     ports:
       - "127.0.0.1:${UNE_PUERTO:-8766}:8765"
     volumes:
-      - simulado:/app/estado
+      - sintetico:/app/estado
 volumes:
-  simulado:
+  sintetico:

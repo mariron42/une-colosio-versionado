@@ -1,8 +1,384 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memoria de recorridos UNE · exposición</title>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cruce Colosio–Solidaridad · exposición</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f5ec;color:#173c3a;font:clamp(18px,2.1vw,30px)/1.4 system-ui,sans-serif}section{display:none;max-width:1160px;margin:0 auto;padding:7vh 6vw 100px;min-height:90vh}section:target,section:first-child{display:block}body:has(section:target) section:first-child:not(:target){display:none}h1,h2{font:normal clamp(36px,5vw,76px)/1.05 Georgia,serif;letter-spacing:-.045em;margin:.45em 0}h3{font-size:1.1em}small{color:#42655f;font-weight:650}a{color:#006a60}p,li{max-width:48em}li{margin:.4em 0}b{color:#99542a}nav{position:fixed;bottom:0;background:#f7f5ec;border-top:1px solid #bdc9bd;width:100%;padding:10px 6vw;display:flex;align-items:center;gap:18px;font-size:16px}button{padding:9px 16px;background:#174b46;color:white;border:0;border-radius:4px;cursor:pointer}pre{font-size:.72em;background:#e7ede6;padding:20px;white-space:pre-wrap}table{font-size:.78em;border-collapse:collapse}td,th{padding:.4em .8em;border-bottom:1px solid #b4c5b8;text-align:left}.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.flow span{padding:14px;background:#dce8de}.flow b{color:#485f54}@media print{section,section:first-child,body:has(section:target) section:first-child:not(:target){display:block;break-after:page;min-height:0}nav{display:none}}
-</style><main>
-<section id="s1"><small>Proyecto final · Ingeniería de Datos</small><h2>¿Cómo cambió el recorrido junto al paso a desnivel?</h2><div>Línea 4 Centro, Hermosillo. Operación puede comparar los recorridos observados y decidir qué tramos conviene revisar.</div></section><section id="s2"><small>Resultado para operación</small><h2>Tres etapas alrededor del cruce</h2><div>Antes del cierre, durante las obras y después de la inauguración del 25 de enero de 2026. En el mapa, comparar primero diciembre de 2024 con enero de 2025; después, enero con febrero de 2026. <a href="./" target="_blank">Abrir mapa</a>.</div></section><section id="s3"><small>RFC · Panorama general</small><h2>El recorrido de una observación</h2><div><div class="flow"><span>GPS y catálogo</span> → <span>Bronze · fila original</span> → <span>Silver · fragmento</span> → <span>Gold · versión y evidencia</span></div></div></section><section id="s4"><small>RFC · Objetivos</small><h2>Seis preguntas que responde el piloto</h2><div><ol><li>¿De qué lote viene cada posición? Manifiesto y crudo.</li><li>¿Qué se descartó? Rechazos trazables.</li><li>¿Qué se observó en cada fecha? Fragmentos por unidad.</li><li>¿Cuál es su versión anterior? Linaje.</li><li>¿Qué cambió? Mapa y GeoJSON.</li><li>¿Qué ocurre al repetir? La huella gold se conserva.</li></ol></div></section><section id="s5"><small>RFC · Diseño detallado</small><h2>Del lote a la versión</h2><div>Una posición por ruta, unidad e instante. Una trayectoria por fragmento continuo. Una versión por ruta y lote. Las filas con error se registran por motivo. Un fallo fatal revierte el lote y su checkpoint. La dimensión ruta tiene huella; un cambio de catálogo requiere una nueva edición.</div></section><section id="s6"><small>RFC · Cambios de diseño</small><h2>Código público, GPS privados</h2><div>DuckDB y Shapely permiten usar un solo contenedor. El ejemplo público usa datos sintéticos; el modo autorizado monta los CSV de Hugging Face. El recorte real comprende dos pasadas hacia el sur en cada uno de quince días. Una referencia OSM fija facilita la comparación visual.</div></section><section id="s7"><small>RFC · Métricas</small><h2>Qué respaldan los datos cargados</h2><div><span id="medidas">Cargando resultados del almacén…</span> La repetición conserva gold. Se prueban geometrías idénticas y cambios conocidos. La atribución causal y la exactitud frente a una referencia independiente quedan abiertas.</div></section><section id="s8"><small>Demostración en vivo</small><h2>Una carga nueva y un reintento</h2><div><pre>docker compose exec rutas .venv/bin/python demo.py</pre>Mostrar la hora y los conteos de las dos últimas corridas y comparar sus huellas gold. Distribución de la exposición: 10 min para el caso, 10 para el RFC, 5 para la demo y 5 para preguntas.</div></section></main>
-<nav><button id="prev">Anterior</button><span id="n"></span><button id="next">Siguiente</button><a href="./">Mapa</a></nav><script>
-const sections=[...document.querySelectorAll('section')];function page(){return Math.max(0,sections.findIndex(s=>'#'+s.id===location.hash))}function go(k){location.hash=sections[Math.min(sections.length-1,Math.max(0,page()+k))].id}function count(){document.querySelector('#n').textContent=(page()+1)+' / '+sections.length}onhashchange=count;count();document.querySelector('#next').onclick=()=>go(1);document.querySelector('#prev').onclick=()=>go(-1);onkeydown=e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}
-fetch('mapa.json').then(r=>r.json()).then(d=>{document.querySelector('#medidas').textContent=d.versiones.length+' versiones, '+d.versiones.reduce((n,v)=>n+Number(v.puntos),0)+' posiciones y '+d.comparaciones.length+' comparaciones disponibles. Fuente: '+d.versiones[0].nombre+'.'});</script></html>
+:root{--papel:#f4f2ec;--tinta:#1c2326;--suave:#50595d;--linea:#d6d1c4;--ref:#2166ac;--ref-banda:rgba(33,102,172,.16);--comp:#1c2326;--mas:#e3631f;--menos:#8a3a9c;--calle:#fff;--calle-borde:#d8d2c3;--foco:#0b57d0;
+  --texto:"Segoe UI Variable Text","Segoe UI",system-ui,Roboto,Arial,sans-serif;--rotulo:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2a3134}
+body{display:grid;place-items:center;font-family:var(--texto);color:var(--tinta)}
+:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
+.escenario{width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:var(--papel);position:relative;container-type:inline-size;overflow:hidden}
+section{position:absolute;inset:0 0 5.2cqw;padding:3.6cqw 4.6cqw 1cqw;display:none;grid-template-rows:auto auto 1fr;gap:1.2cqw}
+section.activa{display:grid}
+.bloque{font:600 1.15cqw var(--rotulo);letter-spacing:.09em;text-transform:uppercase;color:var(--suave);margin:0}
+h1,h2{font:600 3.1cqw/1.12 var(--rotulo);margin:0;max-width:30ch}
+h1{font-size:3.8cqw}
+p,li,td,th{font-size:1.75cqw;line-height:1.38}
+.cuerpo{min-height:0;display:grid;gap:2.4cqw;grid-template-columns:1fr 1fr;align-items:start}
+.cuerpo.una{grid-template-columns:1fr}
+.cuerpo.mapa{grid-template-columns:1.45fr 1fr}
+.cuerpo > *{min-height:0}
+figure{margin:0;min-height:0;display:grid;grid-template-rows:1fr auto;height:100%}
+figure svg{width:100%;height:100%;min-height:0;background:#ece8de;border-radius:.4cqw}
+figcaption{font-size:1.25cqw;color:var(--suave);margin-top:.5cqw}
+.cifra{font:600 4.2cqw/1 var(--rotulo);display:block}
+.cifra-n{font-size:1.45cqw;color:var(--suave)}
+.cifras{display:grid;gap:1.6cqw;margin:0;padding:0;list-style:none}
+ul{margin:0;padding-left:1.2em}li{margin:.35em 0}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:.45cqw .8cqw;border-bottom:1px solid var(--linea);vertical-align:top}
+th{color:var(--suave);font-weight:600;font-size:1.4cqw}
+code{font:1.45cqw ui-monospace,Consolas,monospace;background:#e6e2d7;padding:.1em .35em;border-radius:3px}
+.abrir{display:inline-block;margin-top:1cqw;font:600 1.5cqw var(--rotulo);padding:.6cqw 1.1cqw;background:var(--tinta);color:#fff;text-decoration:none;border-radius:.3cqw}
+.leyenda{display:flex;flex-wrap:wrap;gap:.4cqw 1.6cqw;font-size:1.3cqw;color:var(--tinta);margin-top:.6cqw}
+.leyenda i{display:inline-block;width:2.4cqw;height:.45cqw;vertical-align:middle;margin-right:.5cqw}
+.flujo{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqw;align-items:stretch}
+.flujo div{background:#fff;border:1px solid var(--linea);border-top:.45cqw solid var(--tinta);padding:1cqw;position:relative}
+.flujo div:not(:last-child)::after{content:"→";position:absolute;right:-1.25cqw;top:40%;font-size:2cqw;color:var(--suave)}
+.flujo b{font:600 1.8cqw var(--rotulo);display:block}
+.flujo span{font-size:1.4cqw;color:var(--suave);display:block;margin-top:.4cqw}
+.cadena{display:flex;gap:.5cqw;flex-wrap:wrap;align-items:center;font:500 1.25cqw var(--rotulo)}
+.cadena span{padding:.3cqw .6cqw;border:1px solid var(--linea);background:#fff}
+.cadena span.a{border-color:var(--ref);color:var(--ref);font-weight:700}.cadena span.b{border-color:var(--tinta);font-weight:700}
+.sintetico{position:absolute;top:1.2cqw;right:1.6cqw;font:600 1.1cqw var(--rotulo);letter-spacing:.06em;text-transform:uppercase;color:#5a3b00;padding:.35cqw .8cqw;border:1px solid #b0861c;background:repeating-linear-gradient(135deg,#fff4d1 0 8px,#fbe7a9 8px 16px);z-index:2}
+nav{position:absolute;left:0;right:0;bottom:0;height:5.2cqw;display:flex;align-items:center;gap:1.2cqw;padding:0 2cqw;border-top:1px solid var(--linea);font:1.3cqw var(--rotulo)}
+nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px solid #b9b3a4;background:#fff;border-radius:.3cqw;cursor:pointer;color:var(--tinta);text-decoration:none}
+.bloques{display:flex;gap:.4cqw;margin-left:auto}
+.bloques span{padding:.3cqw .7cqw;color:var(--suave);border-bottom:.3cqw solid transparent}
+.bloques span.actual{color:var(--tinta);border-color:var(--tinta);font-weight:700}
+/* Mapa compartido */
+.calle-borde{fill:none;stroke:var(--calle-borde);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.calle{fill:none;stroke:var(--calle);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.calle-borde.principal{stroke-width:9}.calle.principal{stroke-width:6.5}
+.corredor{fill:none;stroke:var(--ref-banda);stroke-linecap:round;stroke-linejoin:round}
+.referencia{fill:none;stroke:var(--ref);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.comparada{fill:none;stroke:var(--comp);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.añadido{fill:none;stroke:var(--mas);stroke-width:12;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.retirado{fill:none;stroke:var(--menos);stroke-width:5;stroke-dasharray:10 6}
+.retirado-fondo{fill:none;stroke:#fff;stroke-width:8;opacity:.85}
+.pos-ref circle{fill:#fff;stroke:var(--ref);stroke-width:1.8}.pos-comp circle{fill:var(--comp);stroke:#fff}
+.cruce circle{fill:#fff;stroke:var(--tinta);stroke-width:2.5}.cruce .nucleo{fill:var(--tinta)}
+.cruce text,.rotulo text,.escala text,.marca-sintetica{font:600 16px var(--rotulo);fill:var(--tinta)}
+.cruce text{paint-order:stroke;stroke:#fff;stroke-width:4px}
+.rotulo rect{fill:#fff;stroke-width:1.5}.rotulo line{stroke-width:1.5}
+.r-añadido rect,.r-añadido line{stroke:var(--mas)}.r-retirado rect,.r-retirado line{stroke:var(--menos)}
+.escala rect{fill:rgba(251,250,247,.9)}.escala path{fill:none;stroke:var(--tinta);stroke-width:2}.escala polygon{fill:var(--tinta)}
+.marca-sintetica{fill:#7a5300}
+.etapa{fill:transparent}.etapa-1{fill:#efe4d0}
+.etapa-nombre{font:600 12px var(--rotulo);fill:var(--suave)}.etapa-nombre.con-evento{fill:#8f3a0c}
+.barra{fill:#b9b3a4}.mes-a .barra{fill:var(--ref)}.mes-b .barra{fill:var(--comp)}
+.conteo,.mes-nombre{font:500 11px var(--rotulo);fill:var(--suave)}
+.tick,.eje{stroke:#9b968a}.evento line{stroke:#8f3a0c;stroke-width:1.5;stroke-dasharray:3 3}
+.serie text{font:500 20px var(--rotulo);fill:var(--suave)}
+@media print{html,body{background:#fff;display:block}.escenario{width:100%;height:auto}section{position:relative;display:grid;break-after:page;height:56.25vw}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="escenario" id="escenario">
+<span class="sintetico" id="sintetico" hidden>Ejemplo sintético · cifras inventadas</span>
+
+<section id="inicio" data-bloque="0">
+  <p class="bloque">Proyecto final · Ingeniería de Datos</p>
+  <h1 data-t="inicio">¿Cambió el recorrido junto al cruce?</h1>
+  <div class="cuerpo mapa">
+    <figure><svg data-mapa="inicio"></svg><figcaption data-f="inicio"></figcaption></figure>
+    <div><p data-t="inicio-sub"></p><p>Pregunta: dónde, cuándo y con cuánta evidencia cambió la geometría observada de una línea de camión alrededor de una obra.</p></div>
+  </div>
+</section>
+
+<section id="cronologia" data-bloque="0">
+  <p class="bloque">El caso</p>
+  <h2 data-t="cronologia"></h2>
+  <div class="cuerpo una">
+    <figure style="height:16cqw"><svg data-crono></svg><figcaption>Barras: posiciones GPS de las dos pasadas de cada día 15. Líneas punteadas: eventos de la obra.</figcaption></figure>
+    <p data-t="cronologia-sub"></p>
+  </div>
+</section>
+
+<section id="cierre" data-bloque="0" data-atajo="0">
+  <p class="bloque">Hallazgo 1 · cierre</p>
+  <h2 data-t="cierre"></h2>
+  <div class="cuerpo mapa">
+    <figure><svg data-mapa="atajo"></svg><div class="leyenda" data-leyenda></div></figure>
+    <div><ul class="cifras" data-cifras></ul><a class="abrir" data-abrir>Abrir este par en el mapa</a></div>
+  </div>
+</section>
+
+<section id="obra" data-bloque="0">
+  <p class="bloque">Hallazgo 2 · toda la obra</p>
+  <h2 data-t="obra"></h2>
+  <div class="cuerpo una">
+    <figure style="height:22cqw"><svg data-serie></svg><figcaption data-f="obra"></figcaption></figure>
+  </div>
+</section>
+
+<section id="reapertura" data-bloque="0" data-atajo="1">
+  <p class="bloque">Hallazgo 3 · reapertura</p>
+  <h2 data-t="reapertura"></h2>
+  <div class="cuerpo mapa">
+    <figure><svg data-mapa="atajo"></svg><div class="leyenda" data-leyenda></div></figure>
+    <div><ul class="cifras" data-cifras></ul><a class="abrir" data-abrir>Abrir este par en el mapa</a></div>
+  </div>
+</section>
+
+<section id="limites" data-bloque="0">
+  <p class="bloque">Interpretación</p>
+  <h2>Una diferencia entre geometrías no es una causa ni una ruta oficial</h2>
+  <div class="cuerpo">
+    <div><p><b>Sí podemos decir</b></p><ul><li>En qué tramos no coinciden dos fechas, con tolerancia de 40 m.</li><li>Cuántas posiciones y pasadas respaldan cada fecha.</li><li>De qué lote y versión viene cada trazo.</li></ul></div>
+    <div><p><b>No podemos decir</b></p><ul><li>Que la obra causó cada diferencia.</li><li>Que el trazo observado sea la ruta oficial.</li><li>Cómo operó la línea el resto del mes: cada fecha son dos pasadas de un día, y la cadencia del GPS cambia.</li></ul></div>
+  </div>
+</section>
+
+<section id="objetivos" data-bloque="0">
+  <p class="bloque">Objetivos y resultados</p>
+  <h2>Los seis objetivos del piloto tienen una tabla o una vista que los responde</h2>
+  <div class="cuerpo una"><table data-tabla="objetivos"></table></div>
+</section>
+
+<section id="flujo" data-bloque="1">
+  <p class="bloque">RFC · flujo</p>
+  <h2>Cada posición cruza tres capas y deja rastro en cada una</h2>
+  <div class="cuerpo una">
+    <div class="flujo" data-flujo></div>
+    <p>Una transacción por lote. <b>ops.bitacora</b> registra cada paso: filas leídas, escritas, rechazadas, estado y la huella de gold al cerrar.</p>
+  </div>
+</section>
+
+<section id="grano" data-bloque="1">
+  <p class="bloque">RFC · grano</p>
+  <h2>Cada tabla declara qué representa una fila</h2>
+  <div class="cuerpo una"><table data-tabla="grano"></table></div>
+</section>
+
+<section id="linaje" data-bloque="1" data-atajo="0">
+  <p class="bloque">RFC · versiones</p>
+  <h2>Cada versión apunta a su padre y gold guarda la diferencia entre ambos</h2>
+  <div class="cuerpo mapa">
+    <figure><svg data-mapa="atajo"></svg><div class="leyenda" data-leyenda></div></figure>
+    <div><div class="cadena" data-cadena></div><table data-tabla="linaje" style="margin-top:1.4cqw"></table></div>
+  </div>
+</section>
+
+<section id="fallos" data-bloque="1">
+  <p class="bloque">RFC · fallos y calidad</p>
+  <h2>Un lote se publica completo o no se publica</h2>
+  <div class="cuerpo">
+    <table>
+      <tr><th>Situación</th><th>Respuesta</th></tr>
+      <tr><td>Fila inválida o duplicada</td><td>Rechazo con motivo; el lote sigue</td></tr>
+      <tr><td>CSV distinto al manifiesto</td><td>Error y rollback del lote</td></tr>
+      <tr><td>Lote ya publicado, igual</td><td>Omitido: 0 filas leídas</td></tr>
+      <tr><td>Lote publicado con otro contenido</td><td>Error: los lotes son inmutables</td></tr>
+      <tr><td>Lote tardío o cambio de catálogo</td><td>Rollback; nueva edición en orden</td></tr>
+    </table>
+    <div><p><b>Diez consultas de calidad</b> deben devolver cero filas antes del checkpoint: coordenadas válidas, sin duplicados, rutas conocidas, trayectorias con dos puntos, padres anteriores, evidencia completa, comparación contra el padre y cada fila de bronze en silver o en rechazo.</p></div>
+  </div>
+</section>
+
+<section id="cambios" data-bloque="1">
+  <p class="bloque">RFC · cambios de diseño</p>
+  <h2>Qué cambió respecto al diseño original</h2>
+  <div class="cuerpo una"><ul>
+    <li>DuckDB y Shapely en un solo contenedor, en lugar de varios servicios.</li>
+    <li>Código público y GPS privados: el clon público usa un ejemplo sintético; el modo autorizado monta los CSV de Hugging Face en solo lectura.</li>
+    <li>Recorte: dos pasadas hacia el sur el día 15 de cada mes, en 1.3 km alrededor del cruce.</li>
+    <li>Calles de OpenStreetMap fijas al 15 de diciembre de 2024 como referencia visual.</li>
+    <li>El visor compara cualquier par de meses; gold solo guarda cada versión frente a su padre.</li>
+  </ul></div>
+</section>
+
+<section id="metricas" data-bloque="1">
+  <p class="bloque">RFC · métricas</p>
+  <h2>Métricas esperadas y obtenidas con los datos cargados</h2>
+  <div class="cuerpo una"><table data-tabla="metricas"></table></div>
+</section>
+
+<section id="demo" data-bloque="2">
+  <p class="bloque">Demo en vivo · 5 min</p>
+  <h2>Llega un lote, se repite y gold no cambia</h2>
+  <div class="cuerpo">
+    <ol>
+      <li><code>demo.py preparar</code><br>Base aparte con todos los lotes menos el último.</li>
+      <li><code>demo.py nuevo</code><br>Aparece una versión nueva con padre.</li>
+      <li><code>demo.py repetir</code><br>Bitácora: 0 posiciones leídas, misma huella gold.</li>
+    </ol>
+    <div><p>Comando completo:</p><p><code>docker compose exec rutas .venv/bin/python demo.py nuevo</code></p>
+      <a class="abrir" href="demo/?panel=bitacora&volver=demo">Abrir la bitácora de la demo</a></div>
+  </div>
+</section>
+
+<section id="preguntas" data-bloque="3">
+  <p class="bloque">Preguntas · 5 min</p>
+  <h2>Preguntas</h2>
+  <div class="cuerpo"><ul class="cifras" data-resumen></ul><div><a class="abrir" href="./?volver=preguntas">Abrir el mapa</a></div></div>
+</section>
+
+<nav aria-label="Diapositivas">
+  <button type="button" id="ant" aria-label="Diapositiva anterior">←</button>
+  <span id="num" aria-live="polite"></span>
+  <button type="button" id="sig" aria-label="Diapositiva siguiente">→</button>
+  <a href="./" id="mapa-link">Mapa</a>
+  <div class="bloques" aria-hidden="true"><span>Caso · 10 min</span><span>RFC · 10 min</span><span>Demo · 5 min</span><span>Preguntas · 5 min</span></div>
+</nav>
+</div>
+<script type="module">
+import { el, clave, fecha, mes, mesLargo, fechaISO, fechaLarga, metros, entero, comparacion, dibujarMapa, dibujarCronologia } from './mapa.js';
+const $$ = s => [...document.querySelectorAll(s)];
+const slides = $$('section');
+let i = 0;
+function ir(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, k) => s.classList.toggle('activa', k === i));
+  $$('.bloques span').forEach((b, k) => b.classList.toggle('actual', k === +slides[i].dataset.bloque));
+  document.querySelector('#num').textContent = `${i + 1} / ${slides.length}`;
+  const abrir = slides[i].querySelector('[data-abrir]');
+  document.querySelector('#mapa-link').href = abrir ? abrir.href : `./?volver=${slides[i].id}`;
+  if (location.hash !== '#' + slides[i].id) history.replaceState(null, '', '#' + slides[i].id);
+}
+const desdeHash = () => ir(Math.max(0, slides.findIndex(s => '#' + s.id === location.hash)));
+addEventListener('hashchange', desdeHash);
+document.querySelector('#ant').onclick = () => ir(i - 1);
+document.querySelector('#sig').onclick = () => ir(i + 1);
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); ir(i + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); ir(i - 1); }
+  if (e.key === 'Home') ir(0);
+  if (e.key === 'End') ir(slides.length - 1);
+  if (e.key === 'm' || e.key === 'M') location.href = document.querySelector('#mapa-link').href;
+});
+desdeHash();
+
+const r = await fetch('mapa.json', { cache: 'no-store' }).catch(() => null);
+if (!r || !r.ok) { document.querySelector('[data-t="inicio-sub"]').textContent = 'No se pudo cargar mapa.json: las cifras y figuras aparecen cuando el contenedor está en marcha.'; throw new Error('sin datos'); }
+const d = await r.json();
+const vs = d.versiones, caso = d.caso, tol = d.tolerancia_m, v0 = vs[0];
+const T = (k, t) => $$(`[data-t="${k}"]`).forEach(e => e.textContent = t);
+const F = (k, t) => $$(`[data-f="${k}"]`).forEach(e => e.textContent = t);
+if (caso.sintetico) document.querySelector('#sintetico').hidden = false;
+const pares = d.atajos.map(at => ({ ...at, a: vs.find(v => v.id === at.origen), b: vs.find(v => v.id === at.destino) }));
+const puntos = vs.reduce((s, v) => s + +v.puntos, 0);
+const pasadas = vs.reduce((s, v) => s + +v.trayectorias, 0);
+
+T('inicio', `¿Cambió el recorrido de la ${v0.nombre} junto al ${caso.cruce.nombre.toLowerCase()}?`);
+T('inicio-sub', `${caso.lugar}. ${vs.length} fechas, de ${mesLargo(v0.lote)} a ${mesLargo(vs.at(-1).lote)}: ${pasadas} pasadas ${caso.sentido} y ${entero(puntos)} posiciones GPS.`);
+F('inicio', `Trazo observado el ${fecha(v0.lote)}. ${caso.calles}`);
+const [e1, e2] = caso.eventos;
+const dias = e2 ? Math.round((Date.parse(e2.fecha) - Date.parse(e1.fecha)) / 864e5) : 0;
+T('cronologia', e2 ? `El cruce estuvo cerrado ${dias} días; tenemos una muestra el día 15 de cada mes` : 'Cronología');
+T('cronologia-sub', caso.eventos.map(e => `${e.nombre}: ${fechaLarga(e.fecha)}.`).join(' '));
+
+function cifras(ul, p) {
+  const c = comparacion(d, p.a, p.b);
+  ul.replaceChildren(
+    el('li', {}, el('span', { class: 'cifra', text: metros(c.agregados_m) }), el('span', { class: 'cifra-n', text: `solo el ${fecha(p.b.lote)} (fuera del corredor de ${tol} m del ${fecha(p.a.lote)})` })),
+    el('li', {}, el('span', { class: 'cifra', text: metros(c.retirados_m) }), el('span', { class: 'cifra-n', text: `solo el ${fecha(p.a.lote)}` })),
+    el('li', {}, el('span', { class: 'cifra-n', text: `Evidencia: ${p.a.puntos} y ${p.b.puntos} posiciones, dos pasadas por fecha. Suma de ambas pasadas.` })));
+  return c;
+}
+for (const s of slides.filter(s => s.dataset.atajo != null)) {
+  const p = pares[+s.dataset.atajo];
+  if (!p) continue;
+  s.dataset.a = p.a.id; s.dataset.b = p.b.id;
+  const ul = s.querySelector('[data-cifras]'); if (ul) cifras(ul, p);
+  const link = s.querySelector('[data-abrir]'); if (link) link.href = `./?a=${clave(p.a.lote)}&b=${clave(p.b.lote)}&volver=${s.id}`;
+  const ley = s.querySelector('[data-leyenda]');
+  ley.innerHTML = `<span><i style="background:var(--ref)"></i>A · ${fecha(p.a.lote)}</span><span><i style="background:var(--comp)"></i>B · ${fecha(p.b.lote)}</span><span><i style="background:var(--mas);height:.9cqw"></i>solo en B</span><span><i style="background:repeating-linear-gradient(90deg,var(--menos) 0 8px,transparent 8px 13px)"></i>solo en A</span><span><i style="background:var(--ref-banda);height:1cqw"></i>corredor de ${tol} m</span>`;
+}
+const pc = pares[0], pr = pares[1];
+if (pc) { const c = comparacion(d, pc.a, pc.b); T('cierre', `En ${mesLargo(pc.b.lote)}, ${metros(c.agregados_m)} del trazo observado quedan fuera del corredor de ${mesLargo(pc.a.lote)}`); }
+if (pr) {
+  const c = comparacion(d, pr.a, pr.b), c0 = comparacion(d, v0, pr.b);
+  T('reapertura', c0.agregados_m < 100
+    ? `En ${mesLargo(pr.b.lote)} el trazo observado se separa del de ${mesLargo(pr.a.lote)} y queda dentro del corredor de ${mesLargo(v0.lote)}`
+    : `Entre ${mes(pr.a.lote)} y ${mes(pr.b.lote)} difieren ${metros(c.agregados_m + c.retirados_m)} del trazo`);
+}
+// Serie: cada fecha frente a la primera
+const resto = vs.slice(1), serie = resto.map(v => ({ v, c: comparacion(d, v0, v) }));
+const durante = serie.filter(x => x.v.etapa === 1), tras = serie.filter(x => x.v.etapa === 2);
+const fuera = durante.filter(x => x.c.agregados_m >= 100);
+T('obra', `${fuera.length} de ${durante.length} muestras de la obra se apartan del trazo de ${mesLargo(v0.lote)}` + (tras.length && tras.every(x => x.c.agregados_m < 100) ? `; ${tras.map(x => mesLargo(x.v.lote)).join(' y ')} vuelve a quedar dentro de su corredor` : ''));
+F('obra', `Arriba: metros observados solo en cada fecha, fuera del corredor de ${tol} m del ${fecha(v0.lote)}. Abajo: metros del ${fecha(v0.lote)} que esa fecha no recorre. «Se aparta» = más de 100 m fuera. Suma de dos pasadas.`);
+{
+  const svg = document.querySelector('[data-serie]'), w = 1200, h = 330, mid = 175, max = Math.max(...serie.flatMap(x => [x.c.agregados_m, x.c.retirados_m]), 1);
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const k = 140 / max, paso = (w - 60) / serie.length;
+  svg.append(el('line', { x1: 30, x2: w - 30, y1: mid, y2: mid, stroke: '#9b968a' }));
+  serie.forEach(({ v, c }, n) => {
+    const x = 40 + n * paso + paso / 2;
+    svg.append(el('g', { class: 'serie' },
+      el('rect', { x: x - 14, y: mid - c.agregados_m * k, width: 28, height: c.agregados_m * k, fill: 'var(--mas)' }),
+      el('rect', { x: x - 14, y: mid, width: 28, height: c.retirados_m * k, fill: 'var(--menos)', opacity: .75 }),
+      el('text', { x, y: mid - c.agregados_m * k - 6, 'text-anchor': 'middle', text: metros(c.agregados_m) }),
+      el('text', { x, y: h - 4, 'text-anchor': 'middle', text: mes(v.lote).replace(' 20', ' '), style: v.etapa === 1 ? '' : 'font-weight:700;fill:#1c2326' })));
+  });
+}
+// Mapas
+const dibujar = () => {
+  for (const svg of $$('[data-mapa]')) {
+    const s = svg.closest('section');
+    const a = svg.dataset.mapa === 'inicio' ? v0 : vs.find(v => v.id === s.dataset.a);
+    const b = svg.dataset.mapa === 'inicio' ? null : vs.find(v => v.id === s.dataset.b);
+    if (a) dibujarMapa(svg, d, { a, b, w: 900, h: 620, sintetico: caso.sintetico });
+  }
+  const svg = document.querySelector('[data-crono]');
+  dibujarCronologia(svg, d, { a: pc && pc.a, b: pr && pr.b, w: 1400, h: 120 });
+};
+dibujar();
+// Tablas
+const tabla = (sel, cab, filas) => document.querySelector(sel).replaceChildren(el('tr', {}, ...cab.map(c => el('th', { text: c }))), ...filas.map(f => el('tr', {}, ...f.map(c => el('td', { text: c })))));
+const n = k => entero(d.conteos[k] ?? 0);
+const consecutivas = d.comparaciones.filter(c => c.consecutiva).length;
+const corridas = new Map(); for (const p of d.pasos) { if (!corridas.has(p.corrida)) corridas.set(p.corrida, []); corridas.get(p.corrida).push(p); }
+const omitidas = [...corridas.values()].filter(ps => ps.some(p => p.estado === 'omitido'));
+const huellasOmitidas = new Set(omitidas.map(ps => (/huella gold ([0-9a-f]{64})/.exec(ps.map(p => p.detalle).join(' ')) || [])[1]).filter(Boolean));
+tabla('[data-tabla="objetivos"]', ['Objetivo', 'Dónde se responde', 'Resultado'], [
+  ['¿De qué lote viene cada posición?', 'bronze.lote, bronze.crudo', `${n('bronze.lote')} lotes con SHA-256`],
+  ['¿Qué se descartó y por qué?', 'silver.rechazo', `${n('silver.rechazo')} filas rechazadas`],
+  ['¿Qué se observó en cada fecha?', 'silver.trayectoria', `${n('silver.trayectoria')} pasadas`],
+  ['¿Cuál es la versión anterior?', 'gold.version.padre', `${vs.length} versiones, ${vs.length - 1} enlaces`],
+  ['¿Qué cambió?', 'gold.comparacion y mapa', `${consecutivas} consecutivas + ${d.comparaciones.length - consecutivas} pares en el visor`],
+  ['¿Qué pasa al repetir?', 'ops.bitacora', 'Demo en vivo: 0 leídas, misma huella'],
+]);
+tabla('[data-tabla="grano"]', ['Tabla', 'Una fila por', 'Filas'], [
+  ['bronze.lote', 'lote publicado (huella y contexto)', n('bronze.lote')],
+  ['bronze.crudo', 'lote y número de fila original', n('bronze.crudo')],
+  ['silver.posicion', 'ruta, unidad e instante', n('silver.posicion')],
+  ['silver.rechazo', 'fila descartada, con motivo', n('silver.rechazo')],
+  ['silver.trayectoria', 'pasada continua de una unidad', n('silver.trayectoria')],
+  ['gold.version', 'ruta y lote; apunta a su padre', n('gold.version')],
+  ['gold.evidencia', 'versión y pasada que la respalda', n('gold.evidencia')],
+  ['gold.comparacion', 'versión frente a su padre', n('gold.comparacion')],
+  ['ops.bitacora', 'paso de una corrida', n('ops.bitacora')],
+]);
+if (pc) {
+  const c = comparacion(d, pc.a, pc.b);
+  document.querySelector('[data-cadena]').replaceChildren(...vs.map(v => el('span', { class: v === pc.a ? 'a' : v === pc.b ? 'b' : '', text: mes(v.lote) })));
+  tabla('[data-tabla="linaje"]', ['Campo', 'Valor'], [
+    ['gold.version (hija)', `${pc.b.id.slice(0, 12)}… · lote ${pc.b.lote}`],
+    ['padre', `${pc.a.id.slice(0, 12)}… · lote ${pc.a.lote}`],
+    ['evidencia', `${pc.b.trayectorias} pasadas, ${pc.b.puntos} posiciones`],
+    ['gold.comparacion', `+${metros(c.agregados_m)} / −${metros(c.retirados_m)} · tolerancia ${tol} m`],
+  ]);
+}
+const calidad = d.pasos.filter(p => p.paso === 'calidad');
+tabla('[data-tabla="metricas"]', ['Métrica', 'Esperado', 'Obtenido'], [
+  ['Lotes publicados', 'uno por fecha', `${n('bronze.lote')} de ${vs.length}`],
+  ['Consultas de calidad con infracciones', '0', `${calidad.filter(p => p.estado === 'ok').length} pasos de calidad sin infracciones`],
+  ['Filas rechazadas', 'con motivo registrado', `${n('silver.rechazo')} de ${n('bronze.crudo')}`],
+  ['Repetición de un lote', '0 posiciones leídas, misma huella', omitidas.length ? `${omitidas.length} repeticiones; ${huellasOmitidas.size === 1 && huellasOmitidas.has(d.huella_gold) ? 'todas con la huella actual' : `${huellasOmitidas.size} huellas`}` : 'se muestra en la demo'],
+  ['Comparaciones consecutivas', `${vs.length - 1}`, `${consecutivas}`],
+  ['Atribución causal a la obra', 'fuera de alcance', 'no medida'],
+]);
+document.querySelector('[data-resumen]').replaceChildren(
+  el('li', {}, el('span', { class: 'cifra', text: vs.length }), el('span', { class: 'cifra-n', text: 'fechas versionadas' })),
+  el('li', {}, el('span', { class: 'cifra', text: entero(puntos) }), el('span', { class: 'cifra-n', text: `posiciones en ${pasadas} pasadas` })),
+  el('li', {}, el('span', { class: 'cifra', text: d.comparaciones.length }), el('span', { class: 'cifra-n', text: 'pares comparables en el mapa' })));
+void fechaISO;
+</script>
+</body>
+</html>

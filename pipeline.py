@@ -11,6 +11,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import duckdb
+import caso as casos
 from ejemplo import fuente
 
 from geometria import TOL, candidato, comparar
@@ -26,6 +27,15 @@ def now():
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def huella_gold(db):
+    """SHA-256 del contenido de todas las tablas gold, en orden estable."""
+    tables = db.execute(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema='gold' ORDER BY 1"
+    ).fetchall()
+    rows = [db.execute(f"SELECT * FROM gold.{name} ORDER BY ALL").fetchall() for (name,) in tables]
+    return digest(json.dumps(rows, default=str).encode())
 
 
 LOAD = {}
@@ -92,7 +102,7 @@ def load(db, source, batch, fingerprint, catalog, context):
                 raise ValueError(
                     "El lote publicado es inmutable. Declare una nueva revisión."
                 )
-            record(0, 0, status="omitido", detail="lote ya publicado")
+            record(0, 0, status="omitido", detail=f"lote ya publicado; huella gold {huella_gold(db)}")
         else:
             step, start = "ingesta", now()
             raw = (source / batch).read_bytes()
@@ -223,7 +233,7 @@ def load(db, source, batch, fingerprint, catalog, context):
             record(len(rows), 0, detail="Filas de entrada del lote; 10 consultas globales sin infracciones")
             step, start = "checkpoint", now()
             db.execute(LOAD["bronze.lote"], [batch, fingerprint, context])
-            record(1, 1)
+            record(1, 1, detail=f"huella gold {huella_gold(db)}")
         db.executemany(LOAD["ops.bitacora"], events)
         db.commit()
     except Exception as exc:
@@ -235,13 +245,17 @@ def load(db, source, batch, fingerprint, catalog, context):
         raise
 
 
-def records(db, query):
-    res = db.execute(query)
+def records(db, query, params=()):
+    res = db.execute(query, params)
     cols = [c[0] for c in res.description]
     return [dict(zip(cols, row)) for row in res.fetchall()]
 
 
-def export(db, source, site):
+ASSETS = ("visor.html", "presentacion.html", "mapa.js")
+
+
+def export(db, source, site, vista="principal"):
+    caso = casos.leer(source)
     versions = records(
         db,
         """SELECT v.*,r.nombre, count(e.trayectoria) AS trayectorias,
@@ -254,15 +268,28 @@ def export(db, source, site):
     features = []
     for v in versions:
         v["geometria"] = json.loads(v["geometria"])
+        v["etapa"] = casos.etapa(caso, v["lote"])
+        # Las pasadas que respaldan la versión: sus vértices son las posiciones GPS.
+        v["pasadas"] = [
+            {**t, "geometria": json.loads(t["geometria"])}
+            for t in records(
+                db,
+                """SELECT t.unidad, t.inicio, t.fin, t.puntos, t.geometria
+                FROM gold.evidencia e JOIN silver.trayectoria t ON t.id=e.trayectoria
+                WHERE e.version=? ORDER BY t.inicio""",
+                [v["id"]],
+            )
+        ]
         features.append(
             {
                 "type": "Feature",
-                "properties": {k: w for k, w in v.items() if k != "geometria"},
+                "properties": {k: w for k, w in v.items() if k not in ("geometria", "pasadas")},
                 "geometry": v["geometria"],
             }
         )
     for d in diffs:
         d["diferencias"] = json.loads(d["diferencias"])
+        d["consecutiva"] = True
         for f in d["diferencias"]["features"]:
             features.append(
                 {
@@ -284,14 +311,29 @@ def export(db, source, site):
                 continue
             alta, baja, geometria = comparar(anterior["geometria"], actual["geometria"])
             alternativas.append(dict(origen=anterior["id"],destino=actual["id"],tolerancia_m=TOL,
-                                     agregados_m=alta,retirados_m=baja,diferencias=geometria))
+                                     agregados_m=alta,retirados_m=baja,diferencias=geometria,
+                                     consecutiva=False))
     site.mkdir(parents=True, exist_ok=True)
     payload = {
+        "vista": vista,
+        "caso": caso,
+        "tolerancia_m": TOL,
+        "metodo": METHOD,
+        "huella_gold": huella_gold(db),
         "versiones": versions,
+        "atajos": casos.atajos(caso, versions),
         "comparaciones": diffs + alternativas,
         "revisiones": records(db, "SELECT * FROM gold.revision ORDER BY fecha,version"),
+        "rechazos": db.execute("SELECT count(*) FROM silver.rechazo").fetchone()[0],
+        "conteos": {
+            f"{schema}.{name}": db.execute(f"SELECT count(*) FROM {schema}.{name}").fetchone()[0]
+            for schema, name in db.execute(
+                "SELECT table_schema, table_name FROM information_schema.tables "
+                "WHERE table_schema IN ('bronze','silver','gold','ops') ORDER BY 1, 2"
+            ).fetchall()
+        },
         "pasos": records(
-            db, "SELECT * FROM ops.bitacora ORDER BY inicio DESC LIMIT 100"
+            db, "SELECT * FROM ops.bitacora ORDER BY inicio DESC LIMIT 400"
         ),
         "calles": json.loads((source / "calles.geojson").read_text(encoding="utf8")),
     }
@@ -304,11 +346,12 @@ def export(db, source, site):
             json.dumps(data, default=str, ensure_ascii=False), encoding="utf8"
         )
         temp.replace(site / name)
-    (site / "index.html").write_bytes((ROOT / "visor.html").read_bytes())
-    (site / "presentacion.html").write_bytes((ROOT / "presentacion.html").read_bytes())
+    for name in ASSETS:
+        target = "index.html" if name == "visor.html" else name
+        (site / target).write_bytes((ROOT / name).read_bytes())
 
 
-def run(source, state, only=None):
+def run(source, state, only=None, web=None, vista="principal"):
     state.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(str(state / "rutas.duckdb")) as db:
         db.execute("SET TimeZone='UTC'")
@@ -322,7 +365,7 @@ def run(source, state, only=None):
         for batch, fingerprint in sorted(manifest.items()):
             if not only or batch == only:
                 load(db, source, batch, fingerprint, catalog, context)
-        export(db, source, state / "web")
+        export(db, source, web or state / "web", vista)
 
 
 if __name__ == "__main__":
