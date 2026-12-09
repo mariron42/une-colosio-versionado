@@ -104,6 +104,9 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
 .barra{fill:#b9b3a4}.mes-a .barra{fill:var(--ref)}.mes-b .barra{fill:var(--comp)}
 .conteo,.mes-nombre{font:500 11px var(--rotulo);fill:var(--suave)}
 .tick,.eje{stroke:#9b968a}.evento line{stroke:#8f3a0c;stroke-width:1.5;stroke-dasharray:3 3}
+.serie-etapa{font:700 17px var(--rotulo);fill:#8f3a0c;letter-spacing:.06em}
+.serie-eje{font:500 17px var(--rotulo);fill:var(--suave)}
+.serie .serie-valor{font-weight:700;fill:var(--tinta)}
 .serie text{font:500 20px var(--rotulo);fill:var(--suave)}
 @media print{html,body{background:#fff;display:block}.escenario{width:100%;height:auto}section{position:relative;display:grid;break-after:page;height:56.25vw}nav{display:none}}
 </style>
@@ -174,7 +177,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   <h2 data-t="obra"></h2>
   <p class="simple" data-s="obra"></p>
   <div class="cuerpo una">
-    <figure style="height:22cqw"><svg data-serie></svg><figcaption data-f="obra"></figcaption></figure>
+    <figure style="height:27cqw"><svg data-serie></svg><figcaption data-f="obra"></figcaption></figure>
   </div>
 </section>
 
@@ -530,26 +533,37 @@ if (pr) {
     ? `En ${mesLargo(pr.b.lote)} el trazo observado se separa del de ${mesLargo(pr.a.lote)} y queda dentro del corredor de ${mesLargo(v0.lote)}`
     : `Entre ${mes(pr.a.lote)} y ${mes(pr.b.lote)} difieren ${metros(c.agregados_m + c.retirados_m)} del trazo`);
 }
-S('obra', `En palabras simples: cada barra compara un mes contra ${mesLargo(v0.lote)}, antes de la obra. Barras altas = recorrido distinto. Durante toda la obra el trazo se mantuvo distinto; al final vuelve a parecerse.`);
 if (pr) S('reapertura', `En palabras simples: después de la ${caso.eventos.at(-1).nombre.toLowerCase()}, el recorrido observado vuelve a parecerse al de antes de la obra. Ojo: ${mesLargo(pr.b.lote)} tiene solo ${pr.b.puntos} posiciones.`);
-// Serie: cada fecha frente a la primera
-const resto = vs.slice(1), serie = resto.map(v => ({ v, c: comparacion(d, v0, v) }));
+// Serie: qué parte del recorrido de cada mes queda fuera del trazo de la primera fecha
+const largo = g => (g.type === 'LineString' ? [g.coordinates] : g.coordinates).reduce((s, l) => s + l.slice(1).reduce((t, q, i) => t + Math.hypot((q[0] - l[i][0]) * 111195 * Math.cos(q[1] * Math.PI / 180), (q[1] - l[i][1]) * 111195), 0), 0);
+const serie = vs.map((v, n) => ({ v, pct: n ? Math.min(100, 100 * comparacion(d, v0, v).agregados_m / largo(v.geometria)) : 0 }));
 const durante = serie.filter(x => x.v.etapa === 1), tras = serie.filter(x => x.v.etapa === 2);
-const fuera = durante.filter(x => x.c.agregados_m >= 100);
-T('obra', `${fuera.length} de ${durante.length} muestras de la obra se apartan del trazo de ${mesLargo(v0.lote)}` + (tras.length && tras.every(x => x.c.agregados_m < 100) ? `; ${tras.map(x => mesLargo(x.v.lote)).join(' y ')} vuelve a quedar dentro de su corredor` : ''));
-F('obra', `Arriba: metros observados solo en cada fecha, fuera del corredor de ${tol} m del ${fecha(v0.lote)}. Abajo: metros del ${fecha(v0.lote)} que esa fecha no recorre. «Se aparta» = más de 100 m fuera. Suma de dos pasadas.`);
+const redondo = x => Math.round(x);
+const pmin = Math.min(...durante.map(x => x.pct)), pmax = Math.max(...durante.map(x => x.pct));
+T('obra', `Durante la obra, entre ${redondo(pmin)} % y ${redondo(pmax)} % del recorrido iba por fuera del trazo de antes` + (tras.length ? `; en ${tras.map(x => mesLargo(x.v.lote)).join(' y ')}, ${tras.map(x => redondo(x.pct) + ' %').join(' y ')}` : ''));
+S('obra', `Cada barra responde: ¿qué parte del recorrido de ese mes pasó por otro lado que en ${mesLargo(v0.lote)}, antes del cierre? 0 % = mismo trazo; 50 % = la mitad del recorrido por otras calles.`);
+F('obra', `«Por otro lado» = a más de ${tol} m del trazo del ${fecha(v0.lote)}. Cada mes son dos pasadas del día 15. El ${fecha(v0.lote)} es la referencia (ref.).`);
 {
-  const svg = document.querySelector('[data-serie]'), w = 1200, h = 330, mid = 175, max = Math.max(...serie.flatMap(x => [x.c.agregados_m, x.c.retirados_m]), 1);
+  const svg = document.querySelector('[data-serie]'), w = 1200, h = 330, top = 40, base = 290, alto = base - top;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const k = 140 / max, paso = (w - 60) / serie.length;
-  svg.append(el('line', { x1: 30, x2: w - 30, y1: mid, y2: mid, stroke: '#9b968a' }));
-  serie.forEach(({ v, c }, n) => {
-    const x = 40 + n * paso + paso / 2;
+  const izq = 70, paso = (w - izq - 20) / serie.length, y = p => base - p / 100 * alto;
+  const nombres = caso.etapas;
+  // Bandas de etapa
+  for (const et of [0, 1, 2]) {
+    const idx = serie.map((x, n) => x.v.etapa === et ? n : -1).filter(n => n >= 0);
+    if (!idx.length) continue;
+    const x0 = izq + idx[0] * paso, x1 = izq + (idx.at(-1) + 1) * paso;
+    svg.append(el('rect', { x: x0, y: 0, width: x1 - x0, height: base, fill: et === 1 ? '#efe4d0' : 'transparent' }),
+      idx.length > 2 ? el('text', { class: 'serie-etapa', x: (x0 + x1) / 2, y: 22, 'text-anchor': 'middle', text: (nombres[et] || '').toUpperCase() }) : '');
+  }
+  for (const p of [0, 50, 100]) svg.append(el('line', { x1: izq, x2: w - 20, y1: y(p), y2: y(p), stroke: p ? '#d6d1c4' : '#9b968a', 'stroke-dasharray': p ? '4 4' : '' }),
+    el('text', { class: 'serie-eje', x: izq - 10, y: y(p) + 6, 'text-anchor': 'end', text: `${p} %` }));
+  serie.forEach(({ v, pct }, n) => {
+    const x = izq + n * paso + paso / 2, ref = n === 0;
     svg.append(el('g', { class: 'serie' },
-      el('rect', { x: x - 14, y: mid - c.agregados_m * k, width: 28, height: c.agregados_m * k, fill: 'var(--mas)' }),
-      el('rect', { x: x - 14, y: mid, width: 28, height: c.retirados_m * k, fill: 'var(--menos)', opacity: .75 }),
-      el('text', { x, y: mid - c.agregados_m * k - 6, 'text-anchor': 'middle', text: metros(c.agregados_m) }),
-      el('text', { x, y: h - 4, 'text-anchor': 'middle', text: mes(v.lote).replace(' 20', ' '), style: v.etapa === 1 ? '' : 'font-weight:700;fill:#1c2326' })));
+      el('rect', { x: x - 20, y: y(pct), width: 40, height: Math.max(0, base - y(pct)), fill: 'var(--mas)' }),
+      el('text', { class: 'serie-valor', x, y: y(pct) - 8, 'text-anchor': 'middle', text: ref ? 'ref.' : `${redondo(pct)} %` }),
+      el('text', { x, y: h - 10, 'text-anchor': 'middle', text: mes(v.lote).replace(' 20', ' '), style: v.etapa === 1 ? '' : 'font-weight:700;fill:#1c2326' })));
   });
 }
 // Mapas
