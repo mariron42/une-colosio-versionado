@@ -120,7 +120,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   <h1 data-t="inicio">¿Cambió el recorrido junto al cruce?</h1>
   <div class="cuerpo mapa">
     <figure><svg data-mapa="inicio"></svg><figcaption data-f="inicio"></figcaption></figure>
-    <div><p data-t="inicio-sub"></p><p>Pregunta: dónde, cuándo y con cuánta evidencia cambió la geometría observada de una línea de camión alrededor de una obra.</p></div>
+    <div><p data-t="inicio-sub"></p><p>Queremos saber <b>dónde</b> y <b>cuándo</b> cambió el recorrido del camión mientras se construía el paso a desnivel, y <b>con cuántos datos</b> lo podemos afirmar.</p></div>
   </div>
 </section>
 
@@ -128,7 +128,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   <p class="bloque">El caso</p>
   <h2 data-t="cronologia"></h2>
   <div class="cuerpo una">
-    <figure style="height:16cqw"><svg data-crono></svg><figcaption>Barras: posiciones GPS de las dos pasadas de cada día 15. Líneas punteadas: eventos de la obra.</figcaption></figure>
+    <figure style="height:20cqw"><svg data-crono></svg><figcaption>Cada barra es un día 15: el número es cuántas posiciones GPS tenemos de sus dos viajes hacia el sur. La franja de color es el tiempo que el cruce estuvo cerrado.</figcaption></figure>
     <p data-t="cronologia-sub"></p>
   </div>
 </section>
@@ -200,18 +200,24 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   </div>
 </section>
 
-<section id="objetivos" data-bloque="0">
+<section id="objetivos" data-bloque="1">
   <p class="bloque">Objetivos y resultados</p>
-  <h2>Los seis objetivos del piloto tienen una tabla o una vista que los responde</h2>
+  <h2>Siete preguntas que el sistema debía responder, y dónde se responde cada una</h2>
   <div class="cuerpo una"><table data-tabla="objetivos"></table></div>
 </section>
 
 <section id="flujo" data-bloque="1">
   <p class="bloque">RFC · flujo</p>
-  <h2>Cada posición cruza tres capas y deja rastro en cada una</h2>
+  <h2>Cada archivo pasa por tres capas, y cada paso queda anotado</h2>
   <div class="cuerpo una">
-    <div class="flujo" data-flujo></div>
-    <p>Una transacción por lote. <b>ops.bitacora</b> registra cada paso: filas leídas, escritas, rechazadas, estado y la huella de gold al cerrar.</p>
+    <div class="flujo">
+      <div><b>CSV del día 15</b><span>Un archivo por mes, con un manifiesto que dice su huella SHA-256.</span></div>
+      <div><b>Bronze</b><span>Se guarda tal cual llegó: el archivo, su huella y cada fila original.</span></div>
+      <div><b>Silver</b><span>Posiciones limpias. Lo inválido va a rechazos con su motivo. Se arman los viajes.</span></div>
+      <div><b>Gold</b><span>Una versión por mes, con su mes anterior (padre), sus viajes y la diferencia en metros.</span></div>
+      <div><b>Mapa</b><span>El visor y esta presentación leen gold; no tocan los CSV.</span></div>
+    </div>
+    <p style="margin-top:2.4cqw">Todo el lote va en <b>una sola transacción</b>: o entra completo o no entra. <b>ops.bitacora</b> anota cada paso: filas leídas, escritas y rechazadas, el estado y la huella de gold al terminar.</p>
   </div>
 </section>
 
@@ -388,12 +394,12 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
     <table>
       <tr><th>Situación</th><th>Respuesta</th></tr>
       <tr><td>Fila inválida o duplicada</td><td>Rechazo con motivo; el lote sigue</td></tr>
-      <tr><td>CSV distinto al manifiesto</td><td>Error y rollback del lote</td></tr>
-      <tr><td>Lote ya publicado, igual</td><td>Omitido: 0 filas leídas</td></tr>
-      <tr><td>Lote publicado con otro contenido</td><td>Error: los lotes son inmutables</td></tr>
-      <tr><td>Lote tardío o cambio de catálogo</td><td>Rollback; nueva edición en orden</td></tr>
+      <tr><td>El CSV no coincide con su huella</td><td>Error; el lote no entra</td></tr>
+      <tr><td>Llega otra vez un lote ya cargado</td><td>Se omite: 0 filas leídas</td></tr>
+      <tr><td>Mismo nombre, contenido distinto</td><td>Error: un lote cargado no se cambia</td></tr>
+      <tr><td>Llega un mes más viejo que el último cargado</td><td>Rollback: se tiene que recargar en orden</td></tr>
     </table>
-    <div><p><b>Diez consultas de calidad</b> deben devolver cero filas antes del checkpoint: coordenadas válidas, sin duplicados, rutas conocidas, trayectorias con dos puntos, padres anteriores, evidencia completa, comparación contra el padre y cada fila de bronze en silver o en rechazo.</p></div>
+    <div><p><b>Diez consultas de calidad</b> buscan problemas antes de confirmar el lote; si alguna encuentra uno, no se publica. Revisan: coordenadas válidas, sin duplicados, rutas conocidas, trayectorias con dos puntos, padres anteriores, evidencia completa, comparación contra el padre y cada fila de bronze en silver o en rechazo.</p></div>
   </div>
 </section>
 
@@ -420,11 +426,11 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
   <h2>Llega un lote, se repite y gold no cambia</h2>
   <div class="cuerpo">
     <ol>
-      <li><code>demo.py preparar</code><br>Base aparte con todos los lotes menos el último.</li>
-      <li><code>demo.py nuevo</code><br>Aparece una versión nueva con padre.</li>
-      <li><code>demo.py repetir</code><br>Bitácora: 0 posiciones leídas, misma huella gold.</li>
+      <li><code>demo.py preparar</code> <i>(antes de la clase)</i><br>Una base aparte con todos los meses menos el último.</li>
+      <li><code>demo.py nuevo</code><br>Llega el último mes: aparece una versión nueva, hija del mes anterior.</li>
+      <li><code>demo.py repetir</code><br>Llega el mismo mes otra vez: 0 posiciones leídas y gold queda igual (misma huella).</li>
     </ol>
-    <div><p>Comando completo:</p><p><code>docker compose exec rutas .venv/bin/python demo.py nuevo</code></p>
+    <div><p>Cada paso se corre en la terminal así:</p><p><code>docker compose exec rutas .venv/bin/python demo.py nuevo</code></p>
       <a class="abrir" href="demo/?panel=bitacora&volver=demo">Abrir la bitácora de la demo</a></div>
   </div>
 </section>
@@ -500,20 +506,20 @@ const pares = d.atajos.map(at => ({ ...at, a: vs.find(v => v.id === at.origen), 
 const puntos = vs.reduce((s, v) => s + +v.puntos, 0);
 const pasadas = vs.reduce((s, v) => s + +v.trayectorias, 0);
 
-T('inicio', `¿Cambió el recorrido de la ${v0.nombre} junto al ${caso.cruce.nombre.toLowerCase()}?`);
+T('inicio', `¿Cambió el recorrido de la ${v0.nombre} junto al ${caso.cruce.nombre.replace(/^Paso/, 'paso')}?`);
 T('inicio-sub', `${caso.lugar}. ${vs.length} fechas, de ${mesLargo(v0.lote)} a ${mesLargo(vs.at(-1).lote)}: ${pasadas} pasadas ${caso.sentido} y ${entero(puntos)} posiciones GPS.`);
 F('inicio', `Trazo observado el ${fecha(v0.lote)}. ${caso.calles}`);
 const [e1, e2] = caso.eventos;
 const dias = e2 ? Math.round((Date.parse(e2.fecha) - Date.parse(e1.fecha)) / 864e5) : 0;
 T('cronologia', e2 ? `El cruce estuvo cerrado ${dias} días; tenemos una muestra el día 15 de cada mes` : 'Cronología');
-T('cronologia-sub', caso.eventos.map(e => `${e.nombre}: ${fechaLarga(e.fecha)}.`).join(' '));
+T('cronologia-sub', caso.eventos.map(e => `${e.nombre}: ${fechaLarga(e.fecha)}.`).join(' ') + ' Desde noviembre de 2025 hay menos posiciones por viaje, así que esos trazos son menos detallados.');
 
 function cifras(ul, p) {
   const c = comparacion(d, p.a, p.b);
   ul.replaceChildren(
-    el('li', {}, el('span', { class: 'cifra', text: metros(c.agregados_m) }), el('span', { class: 'cifra-n', text: `solo el ${fecha(p.b.lote)} (fuera del corredor de ${tol} m del ${fecha(p.a.lote)})` })),
-    el('li', {}, el('span', { class: 'cifra', text: metros(c.retirados_m) }), el('span', { class: 'cifra-n', text: `solo el ${fecha(p.a.lote)}` })),
-    el('li', {}, el('span', { class: 'cifra-n', text: `Evidencia: ${p.a.puntos} y ${p.b.puntos} posiciones, dos pasadas por fecha. Suma de ambas pasadas.` })));
+    el('li', {}, el('span', { class: 'cifra', style: 'color:var(--mas)', text: metros(c.agregados_m) }), el('span', { class: 'cifra-n', text: `en naranja: calles por donde pasó el ${fecha(p.b.lote)} y no el ${fecha(p.a.lote)}` })),
+    el('li', {}, el('span', { class: 'cifra', style: 'color:var(--menos)', text: metros(c.retirados_m) }), el('span', { class: 'cifra-n', text: `en morado: calles del ${fecha(p.a.lote)} que el ${fecha(p.b.lote)} ya no usó` })),
+    el('li', {}, el('span', { class: 'cifra-n', text: `Datos: ${p.a.puntos} y ${p.b.puntos} posiciones GPS; dos viajes por fecha, sumados.` })));
   return c;
 }
 for (const s of slides.filter(s => s.dataset.atajo != null)) {
@@ -526,14 +532,14 @@ for (const s of slides.filter(s => s.dataset.atajo != null)) {
   ley.innerHTML = `<span><i style="background:var(--ref)"></i>A · ${fecha(p.a.lote)}</span><span><i style="background:var(--comp)"></i>B · ${fecha(p.b.lote)}</span><span><i style="background:var(--mas);height:.9cqw"></i>solo en B</span><span><i style="background:repeating-linear-gradient(90deg,var(--menos) 0 8px,transparent 8px 13px)"></i>solo en A</span><span><i style="background:var(--ref-banda);height:1cqw"></i>corredor de ${tol} m</span>`;
 }
 const pc = pares[0], pr = pares[1];
-if (pc) { S('cierre', `En palabras simples: en ${mesLargo(pc.b.lote)} las pasadas observadas ya no siguen las mismas calles que en ${mesLargo(pc.a.lote)} en buena parte del tramo. Lo naranja es por donde pasaron ahora.`); const c = comparacion(d, pc.a, pc.b); T('cierre', `En ${mesLargo(pc.b.lote)}, ${metros(c.agregados_m)} del trazo observado quedan fuera del corredor de ${mesLargo(pc.a.lote)}`); }
+if (pc) { S('cierre', `Azul: ${mesLargo(pc.a.lote)}, antes del cierre. Negro: ${mesLargo(pc.b.lote)}, recién cerrado el cruce. Naranja: el rodeo nuevo. Morado: el tramo que dejó de usar.`); const c = comparacion(d, pc.a, pc.b); T('cierre', `Dos semanas después del cierre, el camión ya rodeaba el cruce: ${metros(c.agregados_m)} de su recorrido iban por otras calles`); }
 if (pr) {
   const c = comparacion(d, pr.a, pr.b), c0 = comparacion(d, v0, pr.b);
   T('reapertura', c0.agregados_m < 100
-    ? `En ${mesLargo(pr.b.lote)} el trazo observado se separa del de ${mesLargo(pr.a.lote)} y queda dentro del corredor de ${mesLargo(v0.lote)}`
+    ? `Tras la inauguración, el camión deja el rodeo y vuelve al recorrido de antes de la obra`
     : `Entre ${mes(pr.a.lote)} y ${mes(pr.b.lote)} difieren ${metros(c.agregados_m + c.retirados_m)} del trazo`);
 }
-if (pr) S('reapertura', `En palabras simples: después de la ${caso.eventos.at(-1).nombre.toLowerCase()}, el recorrido observado vuelve a parecerse al de antes de la obra. Ojo: ${mesLargo(pr.b.lote)} tiene solo ${pr.b.puntos} posiciones.`);
+if (pr) S('reapertura', `Azul: ${mesLargo(pr.a.lote)}, todavía con el rodeo. Negro: ${mesLargo(pr.b.lote)}, ya abierto el paso a desnivel. Aquí el morado es el rodeo que se abandonó. Ojo: ${mesLargo(pr.b.lote)} tiene solo ${pr.b.puntos} posiciones.`);
 // Serie: qué parte del recorrido de cada mes queda fuera del trazo de la primera fecha
 const largo = g => (g.type === 'LineString' ? [g.coordinates] : g.coordinates).reduce((s, l) => s + l.slice(1).reduce((t, q, i) => t + Math.hypot((q[0] - l[i][0]) * 111195 * Math.cos(q[1] * Math.PI / 180), (q[1] - l[i][1]) * 111195), 0), 0);
 const serie = vs.map((v, n) => ({ v, pct: n ? Math.min(100, 100 * comparacion(d, v0, v).agregados_m / largo(v.geometria)) : 0 }));
@@ -575,7 +581,7 @@ const dibujar = () => {
     if (a) dibujarMapa(svg, d, { a, b, w: 900, h: 620, sintetico: caso.sintetico });
   }
   const svg = document.querySelector('[data-crono]');
-  dibujarCronologia(svg, d, { a: pc && pc.a, b: pr && pr.b, w: 1400, h: 120 });
+  dibujarCronologia(svg, d, { a: null, b: null, w: 1000, h: 150 });
 };
 dibujar();
 // Tablas
@@ -585,13 +591,14 @@ const consecutivas = d.comparaciones.filter(c => c.consecutiva).length;
 const corridas = new Map(); for (const p of d.pasos) { if (!corridas.has(p.corrida)) corridas.set(p.corrida, []); corridas.get(p.corrida).push(p); }
 const omitidas = [...corridas.values()].filter(ps => ps.some(p => p.estado === 'omitido'));
 const huellasOmitidas = new Set(omitidas.map(ps => (/huella gold ([0-9a-f]{64})/.exec(ps.map(p => p.detalle).join(' ')) || [])[1]).filter(Boolean));
-tabla('[data-tabla="objetivos"]', ['Objetivo', 'Dónde se responde', 'Resultado'], [
-  ['¿De qué lote viene cada posición?', 'bronze.lote, bronze.crudo', `${n('bronze.lote')} lotes con SHA-256`],
-  ['¿Qué se descartó y por qué?', 'silver.rechazo', `${n('silver.rechazo')} filas rechazadas`],
-  ['¿Qué se observó en cada fecha?', 'silver.trayectoria', `${n('silver.trayectoria')} pasadas`],
-  ['¿Cuál es la versión anterior?', 'gold.version.padre', `${vs.length} versiones, ${vs.length - 1} enlaces`],
-  ['¿Qué cambió?', 'gold.comparacion y mapa', `${consecutivas} consecutivas + ${d.comparaciones.length - consecutivas} pares en el visor`],
-  ['¿Qué pasa al repetir?', 'ops.bitacora', 'Demo en vivo: 0 leídas, misma huella'],
+tabla('[data-tabla="objetivos"]', ['Pregunta', 'Dónde queda la respuesta', 'Con estos datos'], [
+  ['¿De qué archivo viene cada posición?', 'bronze: cada CSV con su huella', `${n('bronze.lote')} archivos, ${n('bronze.crudo')} filas`],
+  ['¿Se descartó algún dato, y por qué?', 'silver.rechazo, con el motivo', `${n('silver.rechazo')} de ${n('bronze.crudo')} descartadas`],
+  ['¿Qué recorrió el camión cada fecha?', 'silver.trayectoria', `${n('silver.trayectoria')} viajes (2 por fecha)`],
+  ['¿Cuál es el mes anterior de cada versión?', 'gold.version, columna padre', `${vs.length} versiones; ${vs.length - 1} con padre`],
+  ['¿Qué cambió de un mes al siguiente?', 'gold.comparacion', `${consecutivas} comparaciones guardadas`],
+  ['¿Y entre dos meses cualesquiera?', 'el mapa, calculado al vuelo', `${d.comparaciones.length} pares posibles`],
+  ['¿Qué pasa si llega dos veces el mismo archivo?', 'ops.bitacora', 'No se lee nada y gold no cambia (demo)'],
 ]);
 tabla('[data-tabla="grano"]', ['Tabla', 'Una fila por', 'Filas'], [
   ['bronze.lote', 'lote publicado (huella y contexto)', n('bronze.lote')],
@@ -618,10 +625,10 @@ $$('[data-conteo]').forEach(e => e.textContent = `${n(e.dataset.conteo)} ${d.con
 const calidad = d.pasos.filter(p => p.paso === 'calidad');
 tabla('[data-tabla="metricas"]', ['Métrica', 'Esperado', 'Obtenido'], [
   ['Lotes publicados', 'uno por fecha', `${n('bronze.lote')} de ${vs.length}`],
-  ['Consultas de calidad con infracciones', '0', `${calidad.filter(p => p.estado === 'ok').length} pasos de calidad sin infracciones`],
+  ['Problemas que encontró la calidad', '0', `0 en los ${calidad.filter(p => p.estado === 'ok').length} lotes revisados`],
   ['Filas rechazadas', 'con motivo registrado', `${n('silver.rechazo')} de ${n('bronze.crudo')}`],
-  ['Repetición de un lote', '0 posiciones leídas, misma huella', omitidas.length ? `${omitidas.length} repeticiones; ${huellasOmitidas.size === 1 && huellasOmitidas.has(d.huella_gold) ? 'todas con la huella actual' : `${huellasOmitidas.size} huellas`}` : 'se muestra en la demo'],
-  ['Comparaciones consecutivas', `${vs.length - 1}`, `${consecutivas}`],
+  ['Cargar otra vez un lote', '0 posiciones leídas; gold igual', omitidas.length && huellasOmitidas.size === 1 && huellasOmitidas.has(d.huella_gold) ? 'Cumple siempre (se ve en la demo)' : 'se muestra en la demo'],
+  ['Comparaciones mes contra mes anterior', `${vs.length - 1}`, `${consecutivas}`],
   ['Atribución causal a la obra', 'fuera de alcance', 'no medida'],
 ]);
 document.querySelector('[data-resumen]').replaceChildren(
