@@ -67,6 +67,19 @@ section.con-simple .abrir{margin-top:.4cqw}
 .abrir{display:inline-block;margin-top:1cqw;font:600 1.5cqw var(--rotulo);padding:.6cqw 1.1cqw;background:var(--tinta);color:#fff;text-decoration:none;border-radius:.3cqw}
 .leyenda{display:flex;flex-wrap:wrap;gap:.4cqw 1.6cqw;font-size:1.3cqw;color:var(--tinta);margin-top:.6cqw}
 .leyenda i{display:inline-block;width:2.4cqw;height:.45cqw;vertical-align:middle;margin-right:.5cqw}
+.arq{width:100%;height:auto;display:block}
+.arq-zona{fill:none;stroke:#9b968a;stroke-width:1.5}
+.arq-zona.z1{stroke-dasharray:8 6}
+.arq-zona.z2{stroke:#1c2326;stroke-width:3;fill:#ebe7dc}
+.arq-zona-t{font:700 17px var(--rotulo);fill:#5c6366;letter-spacing:.04em}
+.arq-db{fill:#f7f4ec;stroke:#9b968a;stroke-dasharray:4 4}
+.arq-nodo{fill:#fff;stroke:#c9c3b5}
+.arq-nodo.dato{fill:#fdf1e7;stroke:#e3631f}
+.arq-nodo.bronze{fill:#f3e6d8}.arq-nodo.silver{fill:#e9ebec}.arq-nodo.gold{fill:#f5eac4}.arq-nodo.ops{fill:#ece9e2}
+.arq-t{font:700 21px var(--rotulo);fill:var(--tinta)}
+.arq-s{font:400 17px var(--texto, 'Segoe UI', sans-serif);fill:#3d4447}
+.arq-e{font:600 15px var(--rotulo);fill:#8f3a0c}
+.arq-f{fill:none;stroke:#5c6366;stroke-width:2}
 .flujo{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqw;align-items:stretch}
 .flujo div{background:#fff;border:1px solid var(--linea);border-top:.45cqw solid var(--tinta);padding:1cqw;position:relative}
 .flujo div:not(:last-child)::after{content:"→";position:absolute;right:-1.25cqw;top:40%;font-size:2cqw;color:var(--suave)}
@@ -143,7 +156,7 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
       <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="#e3631f" stroke-width="16" stroke-linecap="round"/><path d="M10 20H190" stroke="#1c2326" stroke-width="4"/></svg><b>Naranja · solo en B</b><span>Tramos de B que salen de la banda de A: el camión pasó por otro lado.</span></div>
       <div><svg viewBox="0 0 200 40" aria-hidden="true"><path d="M10 20H190" stroke="#8a3a9c" stroke-width="6" stroke-dasharray="14 9"/></svg><b>Morado · solo en A</b><span>Tramos de A por donde B ya no pasó (a más de 40 m).</span></div>
       <div><svg viewBox="0 0 200 40" aria-hidden="true"><circle cx="100" cy="20" r="14" fill="#fff" stroke="#1c2326" stroke-width="4"/><circle cx="100" cy="20" r="5" fill="#1c2326"/></svg><b>Círculo · el cruce</b><span>Colosio y Solidaridad, donde se construyó el paso a desnivel.</span></div>
-      <div><svg viewBox="0 0 200 40" aria-hidden="true"><text x="100" y="30" text-anchor="middle" font-size="26" font-weight="700" fill="#1c2326">2 pasadas</text></svg><b>Una fecha = un día</b><span>Cada fecha son dos viajes hacia el sur del día 15. Es una muestra, no todo el mes.</span></div>
+      <div><svg viewBox="0 0 200 40" aria-hidden="true"><text x="100" y="30" text-anchor="middle" font-size="26" font-weight="700" fill="#1c2326">2 pasadas</text></svg><b>Pasada = un viaje por la zona</b><span>Un camión que atraviesa la zona de norte a sur, de 600 m antes del cruce a 550 m después, sin cortes de GPS. Hay 2 por fecha.</span></div>
     </div>
   </div>
 </section>
@@ -207,17 +220,92 @@ nav button,nav a{font:600 1.3cqw var(--rotulo);padding:.5cqw 1cqw;border:1px sol
 </section>
 
 <section id="flujo" data-bloque="1">
-  <p class="bloque">RFC · flujo</p>
-  <h2>Cada archivo pasa por tres capas, y cada paso queda anotado</h2>
+  <p class="bloque">RFC · flujo y despliegue</p>
+  <h2>Los CSV se descargan una vez; todo lo demás vive en un contenedor</h2>
   <div class="cuerpo una">
-    <div class="flujo">
-      <div><b>CSV del día 15</b><span>Un archivo por mes, con un manifiesto que dice su huella SHA-256.</span></div>
-      <div><b>Bronze</b><span>Se guarda tal cual llegó: el archivo, su huella y cada fila original.</span></div>
-      <div><b>Silver</b><span>Posiciones limpias. Lo inválido va a rechazos con su motivo. Se arman los viajes.</span></div>
-      <div><b>Gold</b><span>Una versión por mes, con su mes anterior (padre), sus viajes y la diferencia en metros.</span></div>
-      <div><b>Mapa</b><span>El visor y esta presentación leen gold; no tocan los CSV.</span></div>
-    </div>
-    <p style="margin-top:2.4cqw">Todo el lote va en <b>una sola transacción</b>: o entra completo o no entra. <b>ops.bitacora</b> anota cada paso: filas leídas, escritas y rechazadas, el estado y la huella de gold al terminar.</p>
+    <figure><svg class="arq" viewBox="0 0 1600 610" role="img" aria-label="Arquitectura: los CSV salen del warehouse, pasan por Hugging Face a una carpeta local, y el contenedor Docker los monta en solo lectura, los carga en DuckDB por capas y sirve el visor en el puerto 8766"><defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5c6366"/></marker></defs><rect class="arq-zona z1" x="10" y="10" width="410" height="590" rx="6"/>
+<text class="arq-zona-t" x="24" y="36">1 · FUERA DE DOCKER (una sola vez)</text>
+<rect class="arq-nodo " x="30" y="50" width="370" height="92" rx="4"/>
+<text class="arq-t" x="42" y="78">GPS de Necodex</text>
+<text class="arq-s" x="42" y="102">warehouse UNE, privado</text>
+<text class="arq-s" x="42" y="123">posiciones de todas las unidades</text>
+<rect class="arq-nodo " x="30" y="185" width="370" height="92" rx="4"/>
+<text class="arq-t" x="42" y="213">extraer_corredor.py</text>
+<text class="arq-s" x="42" y="237">día 15 de cada mes, 2 viajes al sur,</text>
+<text class="arq-s" x="42" y="258">1.3 km alrededor del cruce</text>
+<rect class="arq-nodo " x="30" y="320" width="370" height="92" rx="4"/>
+<text class="arq-t" x="42" y="348">Hugging Face · dataset privado</text>
+<text class="arq-s" x="42" y="372">15 CSV + manifiesto con SHA-256</text>
+<text class="arq-s" x="42" y="393">revisión fija e9812c4</text>
+<rect class="arq-nodo dato" x="30" y="470" width="370" height="110" rx="4"/>
+<text class="arq-t" x="42" y="498">datos-locales/ en tu PC</text>
+<text class="arq-s" x="42" y="522">15 CSV, manifiesto.json,</text>
+<text class="arq-s" x="42" y="543">catálogo y calles de OSM</text>
+<text class="arq-s" x="42" y="564">(fuera de Git)</text>
+<path class="arq-f" d="M215 142V180" marker-end="url(#punta)"/>
+<path class="arq-f" d="M215 277V315" marker-end="url(#punta)"/>
+<path class="arq-f" d="M215 412V465" marker-end="url(#punta)"/>
+<text class="arq-e" x="228" y="446" text-anchor="start">hf download</text>
+<rect class="arq-zona z2" x="450" y="10" width="860" height="590" rx="6"/>
+<text class="arq-zona-t" x="464" y="36">2 · CONTENEDOR DOCKER «rutas»  (docker compose up)</text>
+<rect class="arq-nodo dato" x="475" y="50" width="330" height="92" rx="4"/>
+<text class="arq-t" x="487" y="78">/muestra</text>
+<text class="arq-s" x="487" y="102">los CSV montados en solo lectura:</text>
+<text class="arq-s" x="487" y="123">el contenedor no puede cambiarlos</text>
+<path class="arq-f" d="M400 525H438V96H470" marker-end="url(#punta)"/>
+<rect class="arq-db" x="475" y="170" width="810" height="250" rx="6"/>
+<text class="arq-zona-t" x="490" y="196">rutas.duckdb · volumen «real» (sobrevive al apagar)</text>
+<rect class="arq-nodo bronze" x="495" y="215" width="165" height="120" rx="4"/>
+<text class="arq-t" x="507" y="243">Bronze</text>
+<text class="arq-s" x="507" y="267">cada archivo</text>
+<text class="arq-s" x="507" y="288">y fila tal cual,</text>
+<text class="arq-s" x="507" y="309">con su huella</text>
+<rect class="arq-nodo silver" x="700" y="215" width="165" height="120" rx="4"/>
+<text class="arq-t" x="712" y="243">Silver</text>
+<text class="arq-s" x="712" y="267">posiciones</text>
+<text class="arq-s" x="712" y="288">limpias, rechazos</text>
+<text class="arq-s" x="712" y="309">y viajes</text>
+<rect class="arq-nodo gold" x="905" y="215" width="165" height="120" rx="4"/>
+<text class="arq-t" x="917" y="243">Gold</text>
+<text class="arq-s" x="917" y="267">una versión</text>
+<text class="arq-s" x="917" y="288">por mes, con</text>
+<text class="arq-s" x="917" y="309">padre y metros</text>
+<rect class="arq-nodo ops" x="1110" y="215" width="155" height="120" rx="4"/>
+<text class="arq-t" x="1122" y="243">ops.bitacora</text>
+<text class="arq-s" x="1122" y="267">anota cada</text>
+<text class="arq-s" x="1122" y="288">paso y la</text>
+<text class="arq-s" x="1122" y="309">huella de gold</text>
+<path class="arq-f" d="M585 142V210" marker-end="url(#punta)"/>
+<path class="arq-f" d="M660 275H696" marker-end="url(#punta)"/>
+<path class="arq-f" d="M865 275H901" marker-end="url(#punta)"/>
+<text class="arq-s" x="495" y="368">pipeline.py: un lote = una transacción.</text>
+<text class="arq-s" x="495" y="391">10 consultas de calidad antes de confirmar; si una falla, rollback.</text>
+<rect class="arq-nodo " x="475" y="465" width="330" height="110" rx="4"/>
+<text class="arq-t" x="487" y="493">mapa.json</text>
+<text class="arq-s" x="487" y="517">gold exportado para el visor;</text>
+<text class="arq-s" x="487" y="538">solo los meses ya publicados</text>
+<rect class="arq-nodo " x="865" y="465" width="420" height="110" rx="4"/>
+<text class="arq-t" x="877" y="493">Servidor web :8765</text>
+<text class="arq-s" x="877" y="517">visor.html, presentacion.html,</text>
+<text class="arq-s" x="877" y="538">mapa.js. Sin servicios externos.</text>
+<path class="arq-f" d="M987 335V440H640V460" marker-end="url(#punta)"/>
+<path class="arq-f" d="M805 520H860" marker-end="url(#punta)"/>
+<rect class="arq-zona z3" x="1340" y="10" width="250" height="590" rx="6"/>
+<text class="arq-zona-t" x="1354" y="36">3 · TU PC</text>
+<rect class="arq-nodo " x="1355" y="215" width="220" height="120" rx="4"/>
+<text class="arq-t" x="1367" y="243">Terminal</text>
+<text class="arq-s" x="1367" y="267">demo.py nuevo</text>
+<text class="arq-s" x="1367" y="288">demo.py repetir</text>
+<text class="arq-s" x="1367" y="309">(base aparte)</text>
+<rect class="arq-nodo " x="1355" y="465" width="220" height="110" rx="4"/>
+<text class="arq-t" x="1367" y="493">Navegador</text>
+<text class="arq-s" x="1367" y="517">localhost:8766</text>
+<text class="arq-s" x="1367" y="538">visor y</text>
+<text class="arq-s" x="1367" y="559">presentación</text>
+<path class="arq-f" d="M1355 275H1290" marker-end="url(#punta)"/>
+<text class="arq-e" x="1322" y="265" text-anchor="middle">exec</text>
+<path class="arq-f" d="M1285 520H1350" marker-end="url(#punta)"/>
+<text class="arq-e" x="1318" y="510" text-anchor="middle">8766</text></svg></figure>
   </div>
 </section>
 
